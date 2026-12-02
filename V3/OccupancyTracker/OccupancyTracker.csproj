@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>da3eb0ac-055e-43e3-abd5-66178c2576d8</UserSecretsId>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Components\Admin\Pages\**" />
+    <Content Remove="Components\Admin\Pages\**" />
+    <EmbeddedResource Remove="Components\Admin\Pages\**" />
+    <None Remove="Components\Admin\Pages\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="DTO\EntranceDto.cs" />
+    <Compile Remove="DTO\InvitationRedemptionDto.cs" />
+    <Compile Remove="IService\IProfileService.cs" />
+    <Compile Remove="Service\ProfileService.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Components\Admin\Components\LocationEditor.razor" />
+    <Content Remove="Components\Admin\Components\OrganizationEditor.razor" />
+  </ItemGroup>
+
+  
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="MudBlazor" Version="9.14.0" />
+    <PackageReference Include="MudBlazor.Markdown" Version="9.12.0" />
+  </ItemGroup>
+
+  
+  <ItemGroup>
+    <Folder Include="Components\Admin\Components\" />
+    <Folder Include="Components\Admin\Pages\" />
+    <Folder Include="Documentation\" />
+  </ItemGroup>
+
+  
+  <ItemGroup>
+    <None Include="Components\Admin\Misc.razor" />
+  </ItemGroup>
+
+  
+  <ItemGroup>
+    <Content Update="Components\Pages\AcceptInvite.razor">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\OccupancyTracker.Shared\OccupancyTracker.Shared.csproj" />
+  </ItemGroup>
+  
+</Project>
