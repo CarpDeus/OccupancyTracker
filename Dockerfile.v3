@@ -3,10 +3,12 @@ WORKDIR /src
 COPY V3/OccupancyTracker.Shared/OccupancyTracker.Shared.csproj V3/OccupancyTracker.Shared/
 COPY V3/OccupancyTracker.Backend/OccupancyTracker.Backend.csproj V3/OccupancyTracker.Backend/
 COPY V3/OccupancyTracker.Api/OccupancyTracker.Api.csproj V3/OccupancyTracker.Api/
+COPY V3/OccupancyTracker.Worker/OccupancyTracker.Worker.csproj V3/OccupancyTracker.Worker/
 COPY V3/OccupancyTracker/OccupancyTracker.csproj V3/OccupancyTracker/
 # Restore must see Razor components to include the Blazor framework assets.
 COPY V3/ V3/
 RUN dotnet restore V3/OccupancyTracker.Api/OccupancyTracker.Api.csproj \
+    && dotnet restore V3/OccupancyTracker.Worker/OccupancyTracker.Worker.csproj \
     && dotnet restore V3/OccupancyTracker/OccupancyTracker.csproj
 
 FROM build AS api-publish
@@ -16,6 +18,16 @@ RUN dotnet publish V3/OccupancyTracker.Api/OccupancyTracker.Api.csproj \
 FROM build AS ui-publish
 RUN dotnet publish V3/OccupancyTracker/OccupancyTracker.csproj \
     -c Release --no-restore -o /out /p:UseAppHost=false
+
+FROM build AS worker-publish
+RUN dotnet publish V3/OccupancyTracker.Worker/OccupancyTracker.Worker.csproj \
+    -c Release --no-restore -o /out /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS worker
+WORKDIR /app
+USER app
+COPY --from=worker-publish /out/ ./
+ENTRYPOINT ["dotnet", "OccupancyTracker.Worker.dll"]
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends curl \

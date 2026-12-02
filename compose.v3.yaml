@@ -1,0 +1,17 @@
+services:
+  api:
+    build:
+      dockerfile: Dockerfile.v3
+  ui:
+    build:
+      dockerfile: Dockerfile.v3
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.v3
+      target: worker
+    env_file: .env.worker
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

@@ -100,14 +100,8 @@ builder.Services.AddScoped<SsoService>();
 builder.Services.AddScoped<PublicContentService>();
 builder.Services.AddScoped<OrganizationListingService>();
 builder.Services.AddTransient<OccupancyDbInitializer>();
-builder.Services.AddOccupancyEmail();
 if (builder.Configuration.GetValue("DatabaseInitialization:Enabled", true))
     builder.Services.AddHostedService<DatabaseInitializationService>();
-if (builder.Configuration.GetValue("BackgroundProcessors:Enabled", true))
-{
-    builder.Services.AddHostedService<OccupancyLogProcessor>();
-    builder.Services.AddHostedService<OccupancyEmailProcessor>();
-}
 
 var app = builder.Build();
 _ = app.Services.GetRequiredService<IDbContextFactory<OccupancyContext>>();

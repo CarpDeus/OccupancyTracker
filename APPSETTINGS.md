@@ -156,6 +156,8 @@ they contain short-lived authorization or exchange codes.
 Set `BackgroundProcessors:Enabled` and `DatabaseInitialization:Enabled` to
 `false` on all but one API replica. Start the initializing replica first and
 wait for database migration and initialization to finish before starting others.
+This replica guidance applies to V2; V3 runs processors in a separate worker,
+as described in [V3 configuration](V3/README.md#containers).
 
 The `Default`
 alphabet is used for organization, location, entrance, counter, and invitation
