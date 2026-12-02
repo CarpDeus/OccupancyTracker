@@ -78,7 +78,8 @@ namespace OccupancyTracker.Service
             {
                 if (!emailVerified || string.IsNullOrWhiteSpace(emailAddress))
                     throw new System.Security.SecurityException("A verified email address is required to link an account.");
-                userInformation = await _context.UserInformation.SingleOrDefaultAsync(x => x.EmailAddress == emailAddress);
+                var normalizedEmailAddress = emailAddress.ToLowerInvariant();
+                userInformation = await _context.UserInformation.SingleOrDefaultAsync(x => x.EmailAddress.ToLower() == normalizedEmailAddress);
                 if (userInformation != null && userInformation.CurrentStatusId != Statuses.DataStatus.Active.Id)
                     throw new System.Security.SecurityException("The authenticated account is unavailable.");
                 sso = new UserSsoInformation
