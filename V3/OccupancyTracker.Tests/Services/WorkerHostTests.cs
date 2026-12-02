@@ -34,6 +34,19 @@ public sealed class WorkerHostTests
         };
         var builder = WorkerHost.CreateBuilder([]);
         builder.Configuration.AddConfiguration(new ConfigurationBuilder().AddInMemoryCollection(configForTest).Build());
+        using var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = Microsoft.EntityFrameworkCore.SqliteDbContextOptionsBuilderExtensions.UseSqlite(
+            new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<OccupancyTracker.Models.OccupancyContext>(),
+            connection).Options;
+        var factory = new Mock<Microsoft.EntityFrameworkCore.IDbContextFactory<OccupancyTracker.Models.OccupancyContext>>();
+        factory.Setup(x => x.CreateDbContext()).Returns(() => new OccupancyTracker.Models.OccupancyContext(options));
+        await using (var context = new OccupancyTracker.Models.OccupancyContext(options))
+        {
+            await context.Database.EnsureCreatedAsync();
+        }
+        builder.Services.RemoveAll<Microsoft.EntityFrameworkCore.IDbContextFactory<OccupancyTracker.Models.OccupancyContext>>();
+        builder.Services.AddSingleton(factory.Object);
         using var host = builder.Build();
 
         // Act
