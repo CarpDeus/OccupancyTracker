@@ -85,15 +85,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddEnyimMemcached(builder.Configuration.GetSection("enyimMemcached"));
-builder.Services.AddDbContextFactory<OccupancyContext>((services, options) =>
-{
-    var connectionString = services.GetRequiredService<IConfiguration>().GetConnectionString("Occupancy")
-        ?? throw new InvalidOperationException("Connection string 'Occupancy' not found.");
-    options.UseSqlServer(connectionString);
-}, ServiceLifetime.Transient);
+builder.Services.AddOccupancyDatastore();
 builder.Services.AddSingleton<ISqidsEncoderFactory, SqidsEncoderFactory>();
-builder.Services.AddSingleton<IRepositorySessionFactory, RepositorySessionFactory>();
-builder.Services.AddSingleton<IDatabaseMigrator, DatabaseMigrator>();
 builder.Services.AddSingleton<ICacheRepository, CacheRepository>();
 builder.Services.AddSingleton<IOccAuthorizationService, OccAuthorizationService>();
 builder.Services.AddScoped<RequestAuthorizationService>();
@@ -117,10 +110,9 @@ if (builder.Configuration.GetValue("BackgroundProcessors:Enabled", true))
 }
 
 var app = builder.Build();
+_ = app.Services.GetRequiredService<IDbContextFactory<OccupancyContext>>();
 _ = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<JwtBearerOptions>>()
     .Get(JwtBearerDefaults.AuthenticationScheme);
-if (string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString("Occupancy")))
-    throw new InvalidOperationException("Connection string 'Occupancy' not found.");
 app.UseForwardedHeaders();
 if (app.Configuration.GetValue("HttpsRedirection:Enabled", true))
     app.UseHttpsRedirection();
