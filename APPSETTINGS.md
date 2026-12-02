@@ -6,7 +6,7 @@ variables, or .NET user secrets for connection strings, client secrets, and API
 keys. The values in these examples are placeholders and must be replaced.
 
 The current solution has two executable hosts that use configuration:
-`Monolithic/OccupancyTracker.Api` and `Monolithic/OccupancyTracker`. The
+`V2/OccupancyTracker.Api` and `V2/OccupancyTracker`. The
 `OccupancyTracker.Backend` and `OccupancyTracker.Shared` projects are libraries
 and do not have their own `appsettings.json`.
 
@@ -19,7 +19,7 @@ arrays, and feature flags. Use `__` for nested keys and numeric array indices
 (for example `enyimMemcached__Servers__0__Address`). Empty or invalid overrides
 are not silently replaced with file values.
 
-## API: `Monolithic/OccupancyTracker.Api/appsettings.json`
+## API: `V2/OccupancyTracker.Api/appsettings.json`
 
 The API requires its SQL Server connection string, OIDC provider and JWT settings,
 Sqids alphabets, persistent Data Protection keys, and a Memcached server. Email delivery and invitation links
@@ -166,7 +166,7 @@ IDs have been created in a deployed database.
 invitations. Set `OccupancyDomain` to the public UI hostname, without a scheme
 or path; invitation links use HTTPS.
 
-## UI: `Monolithic/OccupancyTracker/appsettings.json`
+## UI: `V2/OccupancyTracker/appsettings.json`
 
 The UI requires the API's browser-reachable absolute base address and persistent
 Data Protection keys. It does not need any OIDC client or JWT signing settings.

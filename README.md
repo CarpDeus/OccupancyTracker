@@ -5,7 +5,7 @@ When my job was eliminated in 2024, I realized that this application would be a 
 
 > Getting a product to market, even if it is not fully finished, is a better return then burning money on a product that no one may want.
 
-So I decided to push out a monolithic Blazor server application, using [MudBlazor](https://mudblazor.com/) for the UI, [Entity Framework Core](https://learn.microsoft.com/en-us/ef/core/) for data storage and OpenID Connect for authentication. This application can be found in the [Monolithic](https://github.com/CarpDeus/OccupancyTracker/tree/main/Monolithic) directory in this repo.
+So I decided to push out a monolithic Blazor server application, using [MudBlazor](https://mudblazor.com/) for the UI, [Entity Framework Core](https://learn.microsoft.com/en-us/ef/core/) for data storage and OpenID Connect for authentication. This application can be found in the [V2](https://github.com/CarpDeus/OccupancyTracker/tree/main/V2) directory in this repo.
 
 The solution is split into `OccupancyTracker.Shared` (models and DTOs),
 `OccupancyTracker.Backend` (services, EF Core context and migrations),
@@ -57,8 +57,8 @@ In development, the API's `http` launch profile listens on `localhost:5236`;
 the UI's development settings point to that address. Start the hosts with:
 
 ```sh
-dotnet run --project Monolithic/OccupancyTracker.Api --launch-profile http
-dotnet run --project Monolithic/OccupancyTracker --launch-profile http
+dotnet run --project V2/OccupancyTracker.Api --launch-profile http
+dotnet run --project V2/OccupancyTracker --launch-profile http
 ```
 
 In other environments set the UI's `Api:BaseAddress` to the API's HTTPS address.
