@@ -1,4 +1,4 @@
-# V3 datastore configuration
+# V3 configuration
 
 `OccupancyTrackerV3.sln` supports SQL Server, MariaDB 10.11+, and PostgreSQL 14+.
 Configure the **API** host; the UI and service interfaces do not change.
@@ -34,6 +34,41 @@ connection strings fail startup rather than silently selecting another database.
 
 The existing OIDC, JWT, Sqids, Memcached, email, and Data Protection settings still
 apply; see [the configuration reference](../APPSETTINGS.md).
+
+## Email delivery
+
+The API processes the existing email queue using `Email:Provider`, selected
+case-insensitively. If omitted, it uses SendGrid with the existing `SendGridKey`.
+Only the selected provider's settings are required. Invalid provider settings
+fail when the email processor starts. Set secrets using a secret manager or
+environment variables, not tracked configuration files.
+
+| Provider | Required settings | Optional settings |
+| --- | --- | --- |
+| `SendGrid` | `SendGridKey` | |
+| `MailGun` | `Email:MailGun:Domain`, `Email:MailGun:ApiKey` | `Email:MailGun:Region`: `US` (default) or `EU` |
+| `SMTP` | `Email:Smtp:Host` | `Email:Smtp:Port` (default `587`), `Email:Smtp:EnableSsl` (default `true`), `Email:Smtp:Username`, `Email:Smtp:Password` |
+
+Set `Email:FromAddress` and `Email:FromName` to the verified sender supported by
+the chosen provider. They default to the existing sender address and name for
+compatibility. These values are captured when an invitation is queued; changing
+them does not alter messages already in the queue. `OccupancyDomain` still
+controls invitation links.
+
+SMTP uses STARTTLS when `EnableSsl` is true; implicit TLS (typically port 465)
+is not supported. Set it to false only for a trusted server/network, since
+messages and credentials will otherwise travel unencrypted. Configure both
+username and password for authenticated SMTP, or neither for an anonymous relay.
+For example, environment variables use `Email__Provider=SMTP`,
+`Email__Smtp__Host=<host>`, `Email__Smtp__Username=<user>`, and
+`Email__Smtp__Password=<secret>`. MailGun uses `Email__Provider=MailGun`,
+`Email__MailGun__Domain=<sending-domain>`, and `Email__MailGun__ApiKey=<secret>`.
+
+Provider HTTP rejections are recorded as failed in email history and the queue
+continues, as with the existing SendGrid processor. SMTP and network transport
+exceptions are logged and retried on the next processing interval without
+advancing the queue; an ambiguous failure may result in a duplicate delivery.
+Run the email processor on only one API replica.
 
 ## Containers
 

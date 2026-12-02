@@ -118,10 +118,10 @@ namespace OccupancyTracker.Service
                 await context.SaveChangesAsync();
 
                 string domainName = _configuration.GetSection("OccupancyDomain").Get<string>();
-                var sendGridData = new SendGridData
+                var emailMessage = new EmailMessage
                 {
-                    FromEmailAddress = "websupport@secure-scalable.solutions",
-                    FromName = "WebSupport",
+                    FromEmailAddress = _configuration["Email:FromAddress"] ?? "websupport@secure-scalable.solutions",
+                    FromName = _configuration["Email:FromName"] ?? "WebSupport",
                     Subject = $"Invitation to join Occupancy Tracker for {organization.OrganizationName}",
                     HtmlContent = $"<p>You have been invited to join Occupancy Tracker for {organization.OrganizationName}. Please click <a href='https://{domainName}/profile/edit?invitationCode={organizationInvitationCodes.InvitationCode}'>here</a> to accept the invitation. Or open https://{domainName} and register/login and then enter the invitation code {organizationInvitationCodes.InvitationCode} or enter {organizationInvitationCodes.InvitationCode} in the Redeem invitation box on  <a href='https://{domainName}/profile/edit'>Profile Edit</p>",
                     PlainTextContent = $"You have been invited to join Occupancy Tracker for {organization.OrganizationName}. Please open https://{domainName} and register/login and then enter the invitation code {organizationInvitationCodes.InvitationCode}.",
@@ -130,7 +130,7 @@ namespace OccupancyTracker.Service
 
                 var emailProcessorQueue = new EmailProcessorQueue
                 {
-                    EmailProcessorData = JsonSerializer.Serialize(sendGridData),
+                    EmailProcessorData = JsonSerializer.Serialize(emailMessage),
                     CreatedBy = userInformation.UserInformationId,
                     CreatedDate = DateTime.UtcNow,
                     OrganizationId = organization.OrganizationId

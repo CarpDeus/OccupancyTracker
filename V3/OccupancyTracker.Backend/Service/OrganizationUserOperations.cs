@@ -278,9 +278,10 @@ public sealed class OrganizationUserOperations(
             var link = new Uri(authority, $"profile/edit?invitationCode={Uri.EscapeDataString(invitation.InvitationCode)}").AbsoluteUri;
             var name = HtmlEncoder.Default.Encode(scope.Organization.OrganizationName);
             var safeLink = HtmlEncoder.Default.Encode(link);
-            var mail = new SendGridData
+            var mail = new EmailMessage
             {
-                FromEmailAddress = "websupport@secure-scalable.solutions", FromName = "WebSupport",
+                FromEmailAddress = configuration["Email:FromAddress"] ?? "websupport@secure-scalable.solutions",
+                FromName = configuration["Email:FromName"] ?? "WebSupport",
                 Subject = $"Invitation to join Occupancy Tracker for {scope.Organization.OrganizationName}",
                 HtmlContent = $"<p>You have been invited to join Occupancy Tracker for {name}. <a href=\"{safeLink}\">Accept the invitation</a>.</p>",
                 PlainTextContent = $"You have been invited to join Occupancy Tracker for {scope.Organization.OrganizationName}. Open {link} or enter invitation code {invitation.InvitationCode} on your profile.",
