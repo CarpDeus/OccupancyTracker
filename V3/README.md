@@ -1,7 +1,7 @@
 # V3 configuration
 
 `OccupancyTrackerV3.sln` supports SQL Server, MariaDB 10.11+, and PostgreSQL 14+.
-Configure the **API** host; the UI and service interfaces do not change.
+Configure both the **API** and **worker** hosts; the UI and service interfaces do not change.
 Services continue using `IRepositorySessionFactory`, `IRepositorySession`, and
 `ICrudRepository<T>`. The repository registration selects an EF Core provider
 and its context, migrations, and connection string.
@@ -26,7 +26,8 @@ MariaDB uses
 SQL Server uses
 `Server=<host>;Database=<database>;User Id=<user>;Password=<secret>;Encrypt=True;TrustServerCertificate=False`.
 
-Only the selected datastore's connection string is required. Existing SQL Server
+Configure the same selected datastore and database connection in both the API
+and worker. Only the selected datastore's connection string is required. Existing SQL Server
 deployments may continue using `ConnectionStrings:Occupancy` without setting
 `Datastore`. `ConnectionStrings:SqlServer`, when present, takes precedence over
 that legacy key. Unknown datastore values and missing or blank selected
@@ -37,7 +38,7 @@ apply; see [the configuration reference](../APPSETTINGS.md).
 
 ## Email delivery
 
-The API processes the existing email queue using `Email:Provider`, selected
+The worker processes the existing email queue using `Email:Provider`, selected
 case-insensitively. If omitted, it uses SendGrid with the existing `SendGridKey`.
 Only the selected provider's settings are required. Invalid provider settings
 fail when the email processor starts. Set secrets using a secret manager or
@@ -49,7 +50,7 @@ environment variables, not tracked configuration files.
 | `MailGun` | `Email:MailGun:Domain`, `Email:MailGun:ApiKey` | `Email:MailGun:Region`: `US` (default) or `EU` |
 | `SMTP` | `Email:Smtp:Host` | `Email:Smtp:Port` (default `587`), `Email:Smtp:EnableSsl` (default `true`), `Email:Smtp:Username`, `Email:Smtp:Password` |
 
-Set `Email:FromAddress` and `Email:FromName` to the verified sender supported by
+Set `Email:FromAddress` and `Email:FromName` in the API to the verified sender supported by
 the chosen provider. They default to the existing sender address and name for
 compatibility. These values are captured when an invitation is queued; changing
 them does not alter messages already in the queue. `OccupancyDomain` still
@@ -68,39 +69,30 @@ Provider HTTP rejections are recorded as failed in email history and the queue
 continues, as with the existing SendGrid processor. SMTP and network transport
 exceptions are logged and retried on the next processing interval without
 advancing the queue; an ambiguous failure may result in a duplicate delivery.
-Run the email processor on only one API replica.
+Run exactly one worker instance: neither processor coordinates across replicas,
+so multiple workers can duplicate email delivery and log summaries.
 
 ## Containers
 
-The root `Dockerfile.v3` builds the V3 API and UI independently. Run from the
+The root `Dockerfile.v3` builds the V3 API, worker, and UI independently. Run from the
 repository root, not the `V3` directory:
 
 ```sh
 docker build -f Dockerfile.v3 --target api -t occupancy-api:v3 .
+docker build -f Dockerfile.v3 --target worker -t occupancy-worker:v3 .
 docker build -f Dockerfile.v3 --target ui -t occupancy-ui:v3 .
 ```
 
-Both images use .NET 10, run as the non-root `app` user, listen on port 8080,
-and include health checks and the same persistent Data Protection key path as
-V2. The root `Dockerfile` and default Compose configuration remain V2; see
+All images use .NET 10 and run as the non-root `app` user. The API and UI listen
+on port 8080 and include health checks and the same persistent Data Protection
+key path as V2. The worker exposes no HTTP port and does not need key storage.
+The root `Dockerfile` and default Compose configuration remain V2; see
 [the Docker reference](../APPSETTINGS.md#docker) to build both versions.
 
-To run V3 with the existing Compose services, create an untracked
-`compose.v3.yaml` in the repository root:
-
-```yaml
-services:
-  api:
-    build:
-      dockerfile: Dockerfile.v3
-  ui:
-    build:
-      dockerfile: Dockerfile.v3
-```
-
-Copy `.env.api.example` to `.env.api` and `.env.ui.example` to `.env.ui` if
-needed, then replace the placeholders as described in
-[the Docker reference](../APPSETTINGS.md#docker). In `.env.api`, set `Datastore`
+To run V3 with the existing Compose services, use the included `compose.v3.yaml`.
+Copy `.env.api.example`, `.env.ui.example`, and `.env.worker.example` to
+`.env.api`, `.env.ui`, and `.env.worker` if needed, then replace the placeholders as described in
+[the Docker reference](../APPSETTINGS.md#docker). In both `.env.api` and `.env.worker`, set `Datastore`
 and the selected connection string variable from the table above. For example,
 for PostgreSQL, replace `ConnectionStrings__Occupancy` with:
 
@@ -109,14 +101,16 @@ Datastore=PostgreSQL
 ConnectionStrings__PostgreSQL='Host=<database-host>;Database=<database>;Username=<user>;Password=<secret>;SSL Mode=VerifyFull'
 ```
 
-The database and OIDC provider must be reachable from the API container.
+Configure the selected email provider and its credentials in `.env.worker`;
+the API only needs the sender identity and invitation domain. The database must
+be reachable from both containers, and the OIDC provider from the API.
 Compose supplies Memcached, not a database. The default SQL Server setup can
 continue using `ConnectionStrings__Occupancy` without setting `Datastore`.
 
 ```sh
 docker compose -f compose.yaml -f compose.v3.yaml up --build -d
 docker compose -f compose.yaml -f compose.v3.yaml ps
-docker compose -f compose.yaml -f compose.v3.yaml logs api ui
+docker compose -f compose.yaml -f compose.v3.yaml logs api worker ui
 ```
 
 The UI is at `http://localhost:5195` and the API at `http://localhost:5236`.
@@ -125,9 +119,18 @@ V2 services in the current Compose project; it does not run both versions
 side by side. Keep the existing HTTPS/proxy, secret-management, and persistent
 key-volume requirements in the Docker reference.
 
+The worker waits for the API readiness check before starting in Compose. Other
+deployments must start it only after migrations and seeding have completed.
+If API initialization is disabled, initialize the database separately first.
+The worker does not initialize the database. The old `BackgroundProcessors:Enabled`
+API setting has no effect in V3; deploy a worker to process queued emails and
+occupancy logs. When upgrading, stop processors in old API replicas before
+starting the worker to avoid overlap. Monitor the worker process and logs, and
+restart it on failure.
+
 ## Schema initialization and migration tooling
 
-Startup continues applying migrations and seeding through `IDatabaseMigrator`
+API startup continues applying migrations and seeding through `IDatabaseMigrator`
 unless `DatabaseInitialization:Enabled=false`. In multi-replica deployments,
 initialize the database once before starting other replicas with initialization
 disabled. The migration account needs schema modification permissions.

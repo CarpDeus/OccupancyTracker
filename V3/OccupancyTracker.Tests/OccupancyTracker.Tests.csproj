@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="../OccupancyTracker.Backend/OccupancyTracker.Backend.csproj" />
     <ProjectReference Include="../OccupancyTracker.Api/OccupancyTracker.Api.csproj" />
+    <ProjectReference Include="../OccupancyTracker.Worker/OccupancyTracker.Worker.csproj" />
     <ProjectReference Include="../OccupancyTracker/OccupancyTracker.csproj" />
   </ItemGroup>
 
