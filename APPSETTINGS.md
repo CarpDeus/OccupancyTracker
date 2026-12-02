@@ -163,8 +163,10 @@ IDs. `UserInformation` is used for user IDs. Keep each alphabet unchanged once
 IDs have been created in a deployed database.
 
 `SendGridKey` and `OccupancyDomain` are needed for email and organization
-invitations. Set `OccupancyDomain` to the public UI hostname, without a scheme
-or path; invitation links use HTTPS.
+invitations in V2. V3 defaults to SendGrid but also supports MailGun and SMTP;
+see [V3 email configuration](V3/README.md#email-delivery).
+Set `OccupancyDomain` to the public UI hostname, without a scheme or path;
+invitation links use HTTPS.
 
 ## UI: `V2/OccupancyTracker/appsettings.json`
 

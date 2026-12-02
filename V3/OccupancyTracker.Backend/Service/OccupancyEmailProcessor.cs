@@ -1,8 +1,7 @@
 ﻿using OccupancyTracker.IRepository;
 using OccupancyTracker.Models;
-using SendGrid.Helpers.Mail;
+using OccupancyTracker.IService;
 using System.Text.Json;
-using System.Timers;
 
 namespace OccupancyTracker.Service
 {
@@ -12,18 +11,21 @@ namespace OccupancyTracker.Service
     public class OccupancyEmailProcessor : BackgroundService
     {
         private readonly IRepositorySessionFactory _contextFactory;
-        private readonly ISendGridFactory _sendGridFactory;
+        private readonly IEmailSender _emailSender;
+        private readonly ILogger<OccupancyEmailProcessor> _logger;
         private PeriodicTimer _timer = new PeriodicTimer(new TimeSpan(0, 0, 30));
 
         /// <summary>
         /// Initializes a new instance of the <see cref="OccupancyEmailProcessor"/> class.
         /// </summary>
         /// <param name="contextFactory">The factory to create repository sessions.</param>
-        /// <param name="sendGridFactory">The factory to create SendGrid client instances.</param>
-        public OccupancyEmailProcessor(IRepositorySessionFactory contextFactory, ISendGridFactory sendGridFactory)
+        /// <param name="emailSender">The configured email sender.</param>
+        /// <param name="logger">The logger for delivery failures.</param>
+        public OccupancyEmailProcessor(IRepositorySessionFactory contextFactory, IEmailSender emailSender, ILogger<OccupancyEmailProcessor> logger)
         {
             _contextFactory = contextFactory;
-            _sendGridFactory = sendGridFactory;
+            _emailSender = emailSender;
+            _logger = logger;
         }
 
         /// <summary>
@@ -36,7 +38,15 @@ namespace OccupancyTracker.Service
             while (await _timer.WaitForNextTickAsync(stoppingToken)
                 && !stoppingToken.IsCancellationRequested)
             {
-                while (await ProcessEmailsAsync(1, stoppingToken)) ;
+                try
+                {
+                    await ProcessEmailsAsync(1, stoppingToken);
+                }
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested &&
+                    ex is HttpRequestException or System.Net.Mail.SmtpException or TimeoutException or TaskCanceledException)
+                {
+                    _logger.LogError(ex, "Email delivery failed; the queue will be retried on the next tick.");
+                }
             }
         }
 
@@ -45,53 +55,43 @@ namespace OccupancyTracker.Service
         /// </summary>
         /// <param name="emailProcessorPointerId">The ID of the email processor pointer.</param>
         /// <param name="stoppingToken">Token to signal the task to stop.</param>
-        /// <returns>True if there are more emails to process; otherwise, false.</returns>
-        private async Task<bool> ProcessEmailsAsync(int emailProcessorPointerId, CancellationToken stoppingToken)
+        internal async Task ProcessEmailsAsync(int emailProcessorPointerId, CancellationToken stoppingToken)
         {
-            bool continueProcessing = true;
-            while (!stoppingToken.IsCancellationRequested && continueProcessing)
+            while (!stoppingToken.IsCancellationRequested)
             {
                 using var context = _contextFactory.Create();
                 var emailProcessorPointer = await context.EmailProcessorPointers.FirstOrDefaultAsync(x => x.EmailProcessorPointersId == emailProcessorPointerId, stoppingToken);
                 if (emailProcessorPointer == null)
                 {
-                    continueProcessing = false;
                     break;
                 }
 
-                var emailProcessorQueue = await context.EmailProcessorQueue.FirstOrDefaultAsync(x => x.EmailProcessorQueueId > emailProcessorPointer.EmailProcessorQueueId, stoppingToken);
+                var emailProcessorQueue = await context.EmailProcessorQueue.FirstOrDefaultAsync(
+                    x => x.EmailProcessorQueueId > emailProcessorPointer.EmailProcessorQueueId,
+                    x => x.EmailProcessorQueueId, cancellationToken: stoppingToken);
                 if (emailProcessorQueue == null || string.IsNullOrEmpty(emailProcessorQueue.EmailProcessorData))
                 {
-                    continueProcessing = false;
                     break;
                 }
 
-                var sendGridData = JsonSerializer.Deserialize<SendGridData>(emailProcessorQueue.EmailProcessorData);
-                var response = await _sendGridFactory.CreateClient().SendEmailAsync(sendGridData.GenerateSingleMessage(), stoppingToken);
-
-                if (response == null)
-                {
-                    continueProcessing = false;
-                    break;
-                }
+                var message = JsonSerializer.Deserialize<EmailMessage>(emailProcessorQueue.EmailProcessorData)
+                    ?? throw new InvalidOperationException("Queued email data is null.");
+                var response = await _emailSender.SendAsync(message, stoppingToken);
 
                 emailProcessorPointer.EmailProcessorQueueId = emailProcessorQueue.EmailProcessorQueueId;
                 context.EmailProcessorPointers.Update(emailProcessorPointer);
-                await context.SaveChangesAsync(stoppingToken);
-
                 var emailProcessorHistory = new EmailProcessorHistory
                 {
                     EmailProcessorQueueId = emailProcessorQueue.EmailProcessorQueueId,
                     EmailProcessorPointersId = emailProcessorPointerId,
-                    CurrentStatus = response.IsSuccessStatusCode ? (short)0 : (short)-1,
+                    CurrentStatus = response.Success ? (short)0 : (short)-1,
                     CreatedDate = DateTime.Now,
-                    OtherInformation = response.IsSuccessStatusCode ? "Email sent" : $"{response.StatusCode}: {response.Body}"
+                    OtherInformation = response.Information
                 };
 
                 context.EmailProcessorHistory.Add(emailProcessorHistory);
                 await context.SaveChangesAsync(stoppingToken);
             }
-            return continueProcessing;
         }
     }
 }

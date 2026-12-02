@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="OccupancyTracker.Tests" />
     <Compile Remove="IService/IProfileService.cs" />
     <Compile Remove="Service/ProfileService.cs" />
     <ProjectReference Include="../OccupancyTracker.Shared/OccupancyTracker.Shared.csproj" />
