@@ -11,6 +11,9 @@ public static class EmailConfiguration
         services.AddSingleton<IEmailSender>(provider =>
         {
             var configuration = provider.GetRequiredService<IConfiguration>();
+            var fromAddress = configuration["Email:FromAddress"] ?? "websupport@secure-scalable.solutions";
+            if (!System.Net.Mail.MailAddress.TryCreate(fromAddress, out var address) || address.Address != fromAddress)
+                throw new InvalidOperationException("Email:FromAddress must be a single email address.");
             var selected = configuration["Email:Provider"] ?? "SendGrid";
             if (selected.Equals("SendGrid", StringComparison.OrdinalIgnoreCase))
                 return new SendGridEmailSender(Require(configuration, "SendGridKey"));
