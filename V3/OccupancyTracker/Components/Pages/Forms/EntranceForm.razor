@@ -1,0 +1,82 @@
+﻿
+@inject FacilityApiClient FacilityApi
+@inject MudBlazor.ISnackbar Snackbar
+
+<MudDialog>
+    <DialogContent>
+        <MudText Typo="Typo.h4">@($"{organization.OrganizationName}")</MudText>
+        <MudText Typo="Typo.h5">@($"{location.LocationName}")</MudText>
+        <MudForm @ref="form" Model="entrance" OnValidSubmit="Save">
+            <MudTextField  Margin="Margin.Dense" T="string" @bind-Value="entrance.EntranceName" Label="Entrance Name" Required="true" Variant="Variant.Filled" ></MudTextField>
+            <MudTextField  Margin="Margin.Dense" T="string" @bind-Value="entrance.EntranceDescription" Label="Entrance Description" Variant="Variant.Filled" ></MudTextField>
+            <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="@Save">@saveButtonText</MudButton>
+        </MudForm>
+    </DialogContent>
+</MudDialog>
+
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; }
+    [CascadingParameter] public Task<AuthenticationState> AuthenticationStateTask { get; set; }
+
+    [Parameter] public EventCallback OnRefresh { get; set; }
+
+    [Parameter] public Organization organization { get; set; }
+    [Parameter] public Location location { get; set; }
+    [Parameter] public string? entranceSqid { get; set; }
+    [Parameter] public UserInformation? userInformation { get; set; }
+    [Parameter] public  Entrance entrance { get; set; }
+    [Parameter] public string saveButtonText { get; set; }
+
+    private MudForm form;
+
+    internal string userInformationSqid = "";
+
+    // protected override async Task OnInitializedAsync()
+    // {
+
+    //     var state = await AuthenticationStateTask;
+    //     if (entranceSqid!= "new")
+    //     {
+    //         saveButtonText = "Save";
+    //         entrance = await entranceService.GetAsync(organization.OrganizationSqid, location.LocationSqid, entranceSqid, userInformation);
+
+    //         if (entrance.LocationId != location.LocationId)
+    //         {
+    //             Snackbar.Add("Entrance does not belong to Location", Severity.Error);
+    //             MudDialog.Close(DialogResult.Ok(false));
+    //         }
+    //     }
+    //     else
+    //     {
+    //         saveButtonText = "Add";
+    //         entrance = new Entrance { LocationId=location.LocationId, OrganizationId=location.OrganizationId };
+    //     }
+    // }
+
+    private void Cancel()
+    {
+        MudDialog.Cancel();
+    }
+
+    private async Task Save()
+    {
+        await form.Validate();
+        if (form.IsValid)
+        {
+            try
+            {
+                entrance = await FacilityApi.SaveEntranceAsync(organization.OrganizationSqid!, location.LocationSqid!, entrance);
+            }
+            catch (HttpRequestException ex)
+            {
+                Snackbar.Add($"Unable to save entrance: {ex.Message}", Severity.Error);
+                return;
+            }
+            entranceSqid = entrance.EntranceSqid;
+            Snackbar.Add("Entrance Saved", Severity.Success);
+            await OnRefresh.InvokeAsync();
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+    }
+}

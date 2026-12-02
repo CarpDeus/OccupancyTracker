@@ -1,0 +1,127 @@
+﻿@inject OrganizationApiClient OrganizationApi
+@inject MudBlazor.ISnackbar Snackbar
+@inject NavigationManager NavigatorService
+
+
+<MudForm @ref="form" Model="organization" @bind-ReadOnly="@readOnly" Validation="@(validationRules.ValidateValue)" ValidationDelay="0">
+    <MudTextField ShrinkLabel  Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationName" For="@(() => organization.OrganizationName)" Label="Organization Name" Required="true" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
+    <MudTextField  ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationDescription" For="@(() => organization.OrganizationDescription)" Label="Organization Description" Variant="Variant.Filled" @bind-ReadOnly="@readOnly" Lines="numberDescriptionLines"></MudTextField>
+    <hr />
+    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationAddress.AddressLine1" For="@(() => organization.OrganizationAddress.AddressLine1)" Label="Address Line 1" Required="true" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
+    <MudTextField  ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationAddress.AddressLine2" For="@(() => organization.OrganizationAddress.AddressLine2)" Label="Address Line 2" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
+    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationAddress.City" For="@(() => organization.OrganizationAddress.City)" Required="true" Label="City" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
+    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationAddress.State" For="@(() => organization.OrganizationAddress.State)" Required="true" Label="State" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
+    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationAddress.PostalCode" For="@(() => organization.OrganizationAddress.PostalCode)" Required="true" Label="Zip Code" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
+    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationAddress.Country" For="@(() => organization.OrganizationAddress.Country)" Required="true" Label="Country" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
+    <hr />
+    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.PhoneNumber.CountryCode" For="@(() => organization.PhoneNumber.CountryCode)" Required="true" Label="Country Code" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
+    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.PhoneNumber.Number" For="@(() => organization.PhoneNumber.Number)" Required="true" Label="Phone Number" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
+    @if (userCanEdit && readOnly)
+    {
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@CanEdit">Edit</MudButton>
+    }
+    @if (!readOnly)
+    {
+        <MudButton  Variant="Variant.Filled" Color="Color.Success" OnClick="@Save">Save</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Warning" OnClick="@Cancel">Cancel</MudButton>
+    }
+</MudForm>
+<MudDivider />
+@* <OccupancyTracker.Components.Pages.Components.ChangeStatus HandleStatusChange="@((args) =>   InvokedChangeState(((string[], int,int))args))" Ids="ids" ShowUndelete="userInformation.IsSuperAdmin" CurrentStatus="organization.CurrentStatus" /> *@
+
+@code {
+
+    [Parameter] public Organization organization { get; set; }
+    [Parameter] public UserInformation userInformation { get; set; }
+    [Parameter] public bool readOnly { get; set; }
+    [Parameter] public bool userCanEdit { get; set; }
+    [Parameter] public EventCallback<Organization> OnOrganizationChanged { get; set; }
+
+    private int numberDescriptionLines = 1;
+    private OrganizationValidator validationRules = new OrganizationValidator();
+
+    private string[] ids;
+
+    private MudForm form;
+
+    private void CanEdit()
+    {
+        readOnly = false;
+        numberDescriptionLines = 5;
+        this.StateHasChanged();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (organization.OrganizationId==0)
+        {
+            userCanEdit = true;
+        }
+        ids = new string[] { organization.OrganizationSqid, userInformation.UserInformationSqid };
+        numberDescriptionLines = organization.OrganizationDescription.Length > 100 ? 5 : 1;
+
+
+    }
+    private async Task Cancel()
+    {
+        try
+        {
+            if (organization.OrganizationId == 0)
+                organization = new Organization();
+            else
+                organization = await OrganizationApi.GetAsync(organization.OrganizationSqid!);
+        }
+        catch (HttpRequestException ex)
+        {
+            Snackbar.Add($"Unable to reload organization: {ex.Message}", Severity.Error);
+            return;
+        }
+        await OnOrganizationChanged.InvokeAsync(organization);
+        readOnly = true;
+        this.StateHasChanged();
+    }
+
+
+
+    private async Task Save()
+    {
+
+        await form.ValidateAsync();
+        if (form.IsValid)
+        {
+
+            bool isNew = organization.OrganizationId == 0;
+
+            try
+            {
+                organization = await OrganizationApi.SaveAsync(organization);
+            }
+            catch (HttpRequestException ex)
+            {
+                Snackbar.Add($"Unable to save organization: {ex.Message}", Severity.Error);
+                return;
+            }
+
+            string snackMessage = isNew ? "Organization Created" : "Organization Updated";
+            Snackbar.Add(snackMessage, Severity.Success);
+
+            readOnly = true;
+            if (isNew)
+            {
+                NavigatorService.NavigateTo($"/orgs/{organization.OrganizationSqid}", true, true);
+            }
+            else
+            {
+                numberDescriptionLines = organization.OrganizationDescription.Length > 100 ? 5 : 1;
+                await OnOrganizationChanged.InvokeAsync(organization);
+                this.StateHasChanged();
+            }
+        }
+        else
+        {
+            Snackbar.Add("Please correct the highlighted organization fields before saving.", Severity.Error);
+        }
+        StateHasChanged();
+
+    }
+}

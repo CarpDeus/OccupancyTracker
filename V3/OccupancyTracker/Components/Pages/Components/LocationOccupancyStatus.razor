@@ -1,0 +1,144 @@
+﻿@implements IAsyncDisposable
+@using OccupancyTracker.DTO
+@inject FacilityApiClient FacilityApi
+@inject TrackerApiClient TrackerApi
+@inject MudBlazor.ISnackbar Snackbar
+@inject IDialogService DialogService
+
+@using OccupancyTracker.Models
+@inject NavigationManager Navigation
+@inject ILogger<LocationOccupancyStatus> Logger
+@using OccupancyTracker.DTO
+
+
+<MudContainer Style="overflow-y: scroll">
+    <MudGrid>
+        <MudItem xs="12">
+            <MudChip T="string" Typo="@typo" Size="@size"  Color="@currentOccupancyColor">@(currentOccupancyString)@(currentOccupancy)</MudChip>
+            <MudChip T="string" Typo="@typo" Size="@size" Color="Color.Info">@(maxOccupancyString)@(maxOccupancy)</MudChip>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+
+
+@code {
+    [Parameter]
+    public string OrganizationSqid { get; set; }
+    [Parameter]
+    public string LocationSqid { get; set; }
+    [Parameter]
+    public string EntranceCounterSqid { get; set; }
+    [Parameter]
+    public bool small { get; set; }
+
+    private Typo typo = Typo.body1;
+    private Size size = Size.Medium;
+
+    private string currentOccupancyString = "Current Occupancy: ";
+    private string maxOccupancyString = "Maximum Occupancy: ";
+    private int maxOccupancy = 0;
+    private int currentOccupancy = 0;
+    private int occupancyThresholdWarning = 0;
+    private Color currentOccupancyColor = Color.Success;
+    private readonly CancellationTokenSource cancellation = new();
+    private Task? polling;
+
+    public async ValueTask DisposeAsync()
+    {
+        cancellation.Cancel();
+        if (polling != null) await polling;
+        cancellation.Dispose();
+    }
+
+    private async Task GetCurrentValues(string locationSqid, string entranceCounterSqid)
+    {
+        if (!string.IsNullOrEmpty(entranceCounterSqid))
+        {
+            var entranceCounter = await TrackerApi.GetAsync(entranceCounterSqid, cancellation.Token);
+            if (entranceCounter != null)
+            {
+                LocationSqid = entranceCounter.LocationSqid;
+                maxOccupancy = entranceCounter.MaxOccupancy;
+                occupancyThresholdWarning = entranceCounter.OccupancyThresholdWarning;
+                currentOccupancy = entranceCounter.CurrentOccupancy;
+            }
+        }
+        else if (!string.IsNullOrEmpty(locationSqid))
+        {
+            var locationStats = await FacilityApi.GetLocationAsync(OrganizationSqid, locationSqid, cancellation.Token);
+            maxOccupancy = locationStats.MaxOccupancy;
+            occupancyThresholdWarning = locationStats.OccupancyThresholdWarning;
+            currentOccupancy = locationStats.CurrentOccupancy;
+        }
+    }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetCurrentValues(LocationSqid, EntranceCounterSqid);
+        if(small)
+        {
+            typo = Typo.caption;
+            size = Size.Small;
+            currentOccupancyString = string.Empty;
+            maxOccupancyString = string.Empty;
+        }
+        if (!string.IsNullOrEmpty(LocationSqid))
+        {
+            IsThresholdExceeded();
+            polling = PollAsync();
+        }
+
+    }    
+
+    private async Task PollAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellation.Token))
+                await InvokeAsync(async () =>
+                {
+                    await GetCurrentValues(LocationSqid, EntranceCounterSqid);
+                    IsThresholdExceeded();
+                });
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogError(ex, "Unable to refresh occupancy for location {LocationSqid}", LocationSqid);
+            await InvokeAsync(() => Snackbar.Add("Unable to refresh occupancy.", Severity.Error));
+        }
+    }
+
+
+    private void IsThresholdExceeded()
+    {
+        if (currentOccupancy >= maxOccupancy)
+        {
+            currentOccupancyColor = Color.Error;
+        }
+        else if (currentOccupancy >= occupancyThresholdWarning)
+        {
+            currentOccupancyColor = Color.Warning;
+        }
+        else
+        {
+            currentOccupancyColor = Color.Transparent;
+        }
+        InvokeAsync(StateHasChanged);
+    }
+
+    public LocationOccupancyStats GetStats()
+    {
+        return new LocationOccupancyStats
+            {
+                CurrentOccupancy = currentOccupancy,
+                MaxOccupancy = maxOccupancy,
+                OccupancyThresholdWarning = occupancyThresholdWarning
+            };
+    }
+
+
+}

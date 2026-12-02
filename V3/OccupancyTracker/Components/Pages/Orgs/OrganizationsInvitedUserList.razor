@@ -1,0 +1,40 @@
+﻿@using OccupancyTracker.DTO
+<MudDataGrid T="OrganizationInvitationSummary" Items="@orgUsers" SortMode="SortMode.Multiple" MultiSelection="false"
+             FooterClass="d-none"
+             Dense="true" Striped="true" Bordered="true" Hover="true" QuickFilter="@FilterFunc">
+    <ToolBarContent>
+        <MudText Typo="Typo.h4">Invited Users</MudText>
+        <MudSpacer />
+        <MudTextField  Margin="Margin.Dense" T="string" @bind-Value="_searchString" Placeholder="search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
+    </ToolBarContent>
+    <Columns>
+        @* <SelectColumn T="Location" /> *@
+        <PropertyColumn Property="x => x.EmailAddress" Title="Email Address" Sortable="true" />
+        <PropertyColumn Property="x => x.InvitationCode" Title="Invitation Code" Sortable="true" />
+        
+    </Columns>
+    <PagerContent >
+        <MudDataGridPager T="OrganizationInvitationSummary" />
+    </PagerContent>
+</MudDataGrid>
+
+@code {
+    [Parameter]
+    public EventCallback OnRefresh { get; set; }
+    [Parameter] public List<OrganizationInvitationSummary> orgUsers { get; set; }
+    [Parameter] public string orgSqid { get; set; }
+    [Parameter] public UserInformation userInformation { get; set; }
+    private string _searchString = string.Empty;
+
+    
+
+
+
+    private bool FilterFunc(OrganizationInvitationSummary searchInvites)
+    {
+        if (string.IsNullOrEmpty(_searchString)) return true;
+        if (searchInvites.EmailAddress.Contains(_searchString, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+}
