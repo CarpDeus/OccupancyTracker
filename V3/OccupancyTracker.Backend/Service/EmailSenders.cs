@@ -49,7 +49,7 @@ public sealed class SmtpEmailSender(string host, int port, bool enableSsl, strin
         using var mail = new MailMessage
         {
             From = new MailAddress(message.FromEmailAddress, message.FromName),
-            Subject = message.Subject
+            Subject = (message.Subject ?? "").Replace('\r', ' ').Replace('\n', ' ')
         };
         mail.To.Add(new MailAddress(message.ToEmailAddress, message.ToName));
         if (!string.IsNullOrEmpty(message.PlainTextContent))
