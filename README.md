@@ -31,6 +31,11 @@ The historical `ProfileService.cs` remains excluded from compilation, as before.
 
 ### Running the tracker API and UI
 
+Both V2 and V3 can be built as separate API and UI images. The root `Dockerfile`
+and default Compose setup build V2; `Dockerfile.v3` builds V3. See
+[Docker build commands](APPSETTINGS.md#docker) for both versions and
+[V3 container configuration](V3/README.md#containers) for V3 datastore settings.
+
 To run in containers, copy `.env.api.example` to `.env.api` and
 `.env.ui.example` to `.env.ui`, fill in the API credentials and a container-reachable
 SQL Server connection string, then run `docker compose up --build -d` from the

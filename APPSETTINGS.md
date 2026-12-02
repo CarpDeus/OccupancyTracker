@@ -216,11 +216,28 @@ exactly one API instance.
 
 ## Docker
 
-The root `Dockerfile` has `api` and `ui` targets using .NET 10 multi-stage builds.
+The root `Dockerfile` builds V2; `Dockerfile.v3` builds V3. Both have `api` and
+`ui` targets using .NET 10 multi-stage builds.
 Both run as the non-root `app` user, listen on port 8080, and include health checks.
 The UI image contains the complete publish output, including MudBlazor assets.
-Build separately with `docker build --target api -t occupancy-api .` and
-`docker build --target ui -t occupancy-ui .`, or use Compose:
+From the repository root, build either or both versions with distinct tags:
+
+```sh
+# V2
+docker build -f Dockerfile --target api -t occupancy-api:v2 .
+docker build -f Dockerfile --target ui -t occupancy-ui:v2 .
+
+# V3
+docker build -f Dockerfile.v3 --target api -t occupancy-api:v3 .
+docker build -f Dockerfile.v3 --target ui -t occupancy-ui:v3 .
+```
+
+The final `.` is the repository-root build context for both Dockerfiles. Build
+both targets for the selected version; without `--target`, only the UI image is
+produced. V3's datastore is selected at runtime, not build time; see
+[V3 container configuration](V3/README.md#containers).
+
+Alternatively, use Compose (V2 by default):
 
 ```sh
 cp .env.api.example .env.api
