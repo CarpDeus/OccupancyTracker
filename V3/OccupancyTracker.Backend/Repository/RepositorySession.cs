@@ -16,6 +16,8 @@ public sealed class RepositorySessionFactory(IDbContextFactory<OccupancyContext>
         for (Exception? current = exception; current != null; current = current.InnerException)
         {
             if (current is Microsoft.Data.SqlClient.SqlException { Number: 1205 }) return true;
+            if (current is MySqlConnector.MySqlException { Number: 1213 or 1205 }) return true;
+            if (current is Npgsql.PostgresException { SqlState: "40001" or "40P01" }) return true;
         }
         return false;
     }

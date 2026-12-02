@@ -964,6 +964,37 @@ public class AuthorizationTests
     }
 
     [Test]
+    public async Task SsoExchange_MixedCaseVerifiedEmailLinksExistingUserAndPreservesMembership()
+    {
+        // Arrange
+        const int existingUserId = 1;
+        var fixture = await Fixture.CreateAsync();
+        await using (var context = fixture.Factory.CreateDbContext())
+        {
+            var user = await context.UserInformation.SingleAsync(x => x.UserInformationId == existingUserId);
+            user.EmailAddress = "Alice@example.com";
+            await context.SaveChangesAsync();
+        }
+
+        var options = TestSsoOptions();
+        var service = new SsoService(options, fixture.Legacy, fixture.Factory, new EphemeralDataProtectionProvider());
+        var verifier = Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(32));
+        var principal = Principal(new Claim("sub", "provider-subject"), new Claim("email", "alice@example.com"),
+            new Claim("email_verified", "true"));
+        var auth0Identifier = "oidc|" + SsoOptions.Hash(options.Authority + "\nprovider-subject");
+
+        // Act
+        var code = await service.CreateExchangeAsync(principal, SsoOptions.Hash(verifier));
+        await service.ExchangeAsync(code, verifier);
+
+        // Assert
+        await using var db = fixture.Factory.CreateDbContext();
+        var linked = await db.UserSsoInformation.SingleAsync(x => x.Auth0Identifier == auth0Identifier);
+        linked.UserInformationId.Should().Be(existingUserId);
+        (await db.OrganizationUsers.AnyAsync(x => x.UserInformationId == linked.UserInformationId)).Should().BeTrue();
+    }
+
+    [Test]
     public async Task SsoExchange_MappedSuperAdmin_AssumesEmailVerifiedButStillRequiresEmail()
     {
         var fixture = await Fixture.CreateAsync();

@@ -1,0 +1,107 @@
+# V3 datastore configuration
+
+`OccupancyTrackerV3.sln` supports SQL Server, MariaDB 10.11+, and PostgreSQL 14+.
+Configure the **API** host; the UI and service interfaces do not change.
+Services continue using `IRepositorySessionFactory`, `IRepositorySession`, and
+`ICrudRepository<T>`. The repository registration selects an EF Core provider
+and its context, migrations, and connection string.
+
+## Selecting a datastore
+
+Use the standard ASP.NET Core configuration sources: `appsettings.json`,
+environment-specific files, user secrets, environment variables, or command-line
+arguments. Environment variables override JSON values; command-line arguments
+override both. Store credentials in a secret manager, not tracked files.
+
+| `Datastore` value (case-insensitive) | Connection string configuration key | Environment variable |
+| --- | --- | --- |
+| `SqlServer` (default) | `ConnectionStrings:SqlServer` | `ConnectionStrings__SqlServer` |
+| `MariaDB` | `ConnectionStrings:MariaDB` | `ConnectionStrings__MariaDB` |
+| `PostgreSQL` | `ConnectionStrings:PostgreSQL` | `ConnectionStrings__PostgreSQL` |
+
+For example, set `Datastore=PostgreSQL` and
+`ConnectionStrings__PostgreSQL='Host=<host>;Database=<database>;Username=<user>;Password=<secret>;SSL Mode=VerifyFull'`.
+MariaDB uses
+`Server=<host>;Database=<database>;User=<user>;Password=<secret>;SslMode=VerifyFull`.
+SQL Server uses
+`Server=<host>;Database=<database>;User Id=<user>;Password=<secret>;Encrypt=True;TrustServerCertificate=False`.
+
+Only the selected datastore's connection string is required. Existing SQL Server
+deployments may continue using `ConnectionStrings:Occupancy` without setting
+`Datastore`. `ConnectionStrings:SqlServer`, when present, takes precedence over
+that legacy key. Unknown datastore values and missing or blank selected
+connection strings fail startup rather than silently selecting another database.
+
+The existing OIDC, JWT, Sqids, Memcached, email, and Data Protection settings still
+apply; see [the configuration reference](../APPSETTINGS.md).
+The root Dockerfile and Compose configuration still target V2.
+
+## Schema initialization and migration tooling
+
+Startup continues applying migrations and seeding through `IDatabaseMigrator`
+unless `DatabaseInitialization:Enabled=false`. In multi-replica deployments,
+initialize the database once before starting other replicas with initialization
+disabled. The migration account needs schema modification permissions.
+
+SQL Server keeps the original `OccupancyContext` migrations and history.
+MariaDB and PostgreSQL have independent initial migrations and snapshots under
+`OccupancyTracker.Backend/Models/Migrations/MariaDb` and `PostgreSql`, associated
+with `MariaDbOccupancyContext` and `PostgreSqlOccupancyContext`. Start these
+providers on new databases. Changing `Datastore` selects another database; it
+does **not** move existing records or translate a SQL Server schema.
+
+V3 targets .NET 10 and uses EF Core 9.0.23, Pomelo 9.0.0 with the patched
+MySqlConnector 2.6.2 driver, and Npgsql's EF provider 9.0.4.
+EF Core packages are aligned to 9 because the MariaDB-compatible Pomelo
+provider does not support EF Core 10. Use `dotnet-ef` 9.0.23 for migrations.
+MariaDB SQL generation targets 10.11 and PostgreSQL targets 14; generating
+migrations does not connect to a server to detect its version.
+
+From the repository root, set the relevant connection string environment
+variable, then run, for example:
+
+```sh
+dotnet ef migrations add <MigrationName> \
+  --project V3/OccupancyTracker.Backend \
+  --context MariaDbOccupancyContext \
+  --output-dir Models/Migrations/MariaDb
+dotnet ef database update \
+  --project V3/OccupancyTracker.Backend \
+  --context MariaDbOccupancyContext
+```
+
+For PostgreSQL use `PostgreSqlOccupancyContext` and
+`Models/Migrations/PostgreSql`. For SQL Server use `OccupancyContext` and
+`Models/Migrations`. Model changes shared by all providers need a migration for
+each context. The design-time factories read environment variables and arguments
+after `--`; they do not require API authentication configuration or read its
+JSON/user secrets.
+
+SQIDs, invitation codes, and exchange-code hashes use case-sensitive collations
+for each provider. PostgreSQL audit dates use `timestamp without time zone` to
+preserve the existing services' wall-clock date behavior, including mixed
+local/UTC inputs. SSO exchange expiry remains a UTC instant
+(`timestamp with time zone`). No service-level date behavior is changed.
+
+## Validation
+
+Run the normal V3 suite with:
+
+```sh
+dotnet test V3/OccupancyTrackerV3.sln
+```
+
+Live datastore tests are explicit and excluded from normal runs. Provision
+disposable databases and set `OccupancyTests__SqlServer`,
+`OccupancyTests__MariaDB`, and `OccupancyTests__PostgreSQL` to their connection
+strings, then run:
+
+```sh
+dotnet test V3/OccupancyTracker.Tests \
+  --filter 'FullyQualifiedName~DatastoreIntegrationTests'
+```
+
+The tests apply migrations, seed twice, and exercise committed writes,
+rollback, generated IDs, case-sensitive lookups, dates, and bulk deletion
+through the generic repositories. They remove their inserted business records;
+schema, migration history, and seed records remain in the disposable databases.

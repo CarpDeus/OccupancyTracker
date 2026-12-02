@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using OccupancyTracker.IRepository;
 
 namespace OccupancyTracker.Models
@@ -33,19 +34,46 @@ namespace OccupancyTracker.Models
 
         }
 
+        protected OccupancyContext(DbContextOptions options) : base(options) { }
+
         // Define the model.
         // modelBuilder: The ModelBuilder.
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // SQID Fields need to be case sensitive
-            modelBuilder.Entity<Location>().Property(c => c.LocationSqid).UseCollation("SQL_Latin1_General_CP1_CS_AS");
-            modelBuilder.Entity<Organization>().Property(c => c.OrganizationSqid).UseCollation("SQL_Latin1_General_CP1_CS_AS");
-            modelBuilder.Entity<Entrance>().Property(c => c.EntranceSqid).UseCollation("SQL_Latin1_General_CP1_CS_AS");
-            modelBuilder.Entity<Entrance>().Property(c => c.EntranceCounterInstanceSqid).UseCollation("SQL_Latin1_General_CP1_CS_AS");
-            modelBuilder.Entity<EntranceCounter>().Property(c => c.EntranceCounterSqid).UseCollation("SQL_Latin1_General_CP1_CS_AS");
-            modelBuilder.Entity<OrganizationInvitationCodes>().Property(c => c.InvitationCode).UseCollation("SQL_Latin1_General_CP1_CS_AS");
-            modelBuilder.Entity<UserInformation>().Property(c => c.UserInformationSqid).UseCollation("SQL_Latin1_General_CP1_CS_AS");
-            modelBuilder.Entity<SsoExchangeCode>().Property(c => c.CodeHash).UseCollation("SQL_Latin1_General_CP1_CS_AS");
+            var collation = Database.IsSqlServer() ? "SQL_Latin1_General_CP1_CS_AS"
+                : Database.IsMySql() ? "utf8mb4_bin"
+                : Database.IsNpgsql() ? "C" : null;
+            // SQIDs and exchange codes must remain case-sensitive on every datastore.
+            modelBuilder.Entity<Location>().Property(c => c.LocationSqid).UseCollation(collation);
+            modelBuilder.Entity<Organization>().Property(c => c.OrganizationSqid).UseCollation(collation);
+            modelBuilder.Entity<Entrance>().Property(c => c.EntranceSqid).UseCollation(collation);
+            modelBuilder.Entity<Entrance>().Property(c => c.EntranceCounterInstanceSqid).UseCollation(collation);
+            modelBuilder.Entity<EntranceCounter>().Property(c => c.EntranceCounterSqid).UseCollation(collation);
+            modelBuilder.Entity<OrganizationInvitationCodes>().Property(c => c.InvitationCode).UseCollation(collation);
+            modelBuilder.Entity<UserInformation>().Property(c => c.UserInformationSqid).UseCollation(collation);
+            modelBuilder.Entity<SsoExchangeCode>().Property(c => c.CodeHash).UseCollation(collation);
+
+            if (Database.IsMySql())
+                modelBuilder.HasCharSet("utf8mb4");
+
+            if (Database.IsNpgsql())
+            {
+                // Existing audit dates mix local and UTC wall-clock values; only exchange expiry is an instant.
+                var wallClock = new ValueConverter<DateTime, DateTime>(
+                    value => DateTime.SpecifyKind(value, DateTimeKind.Unspecified), value => value);
+                foreach (var entity in modelBuilder.Model.GetEntityTypes())
+                {
+                    foreach (var property in entity.GetProperties())
+                    {
+                        if ((property.ClrType == typeof(DateTime) || property.ClrType == typeof(DateTime?))
+                            && !(entity.ClrType == typeof(SsoExchangeCode) && property.Name == nameof(SsoExchangeCode.ExpiresUtc)))
+                        {
+                            property.SetColumnType("timestamp without time zone");
+                            property.SetValueConverter(wallClock);
+                        }
+                    }
+                }
+            }
 
             // Relationships
             //modelBuilder.Entity<Location>().HasOne(p => p.Organization).WithMany(b => b.Location).HasForeignKey(p => p.OrganizationId);

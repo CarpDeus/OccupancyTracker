@@ -1,4 +1,7 @@
 # OccupancyTracker
+
+For V3's configurable SQL Server, MariaDB, and PostgreSQL persistence, see
+[V3 datastore configuration](V3/README.md).
 The year was 2020 and the pandemic changed many things, including closing all stores. Once stores were opened up, they had strict occupancy rules and there were employees at each door counting the number of people who entered and exited. It occurred to me then that an application to do that would be a fairly simple thing to put together. Fortunately for me, I was kept fully employed during that time so I didn't have time to contemplate it further.
 
 When my job was eliminated in 2024, I realized that this application would be a perferct opportunity for me to learn new skills by implementing it. As I looked at it more closely, however, I realized it could do something else as well, it could work as the perfect example of taking a monolithic codebase and improving it. That's important because the number one rule of any startup should be:
