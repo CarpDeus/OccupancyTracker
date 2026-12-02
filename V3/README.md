@@ -34,7 +34,61 @@ connection strings fail startup rather than silently selecting another database.
 
 The existing OIDC, JWT, Sqids, Memcached, email, and Data Protection settings still
 apply; see [the configuration reference](../APPSETTINGS.md).
-The root Dockerfile and Compose configuration still target V2.
+
+## Containers
+
+The root `Dockerfile.v3` builds the V3 API and UI independently. Run from the
+repository root, not the `V3` directory:
+
+```sh
+docker build -f Dockerfile.v3 --target api -t occupancy-api:v3 .
+docker build -f Dockerfile.v3 --target ui -t occupancy-ui:v3 .
+```
+
+Both images use .NET 10, run as the non-root `app` user, listen on port 8080,
+and include health checks and the same persistent Data Protection key path as
+V2. The root `Dockerfile` and default Compose configuration remain V2; see
+[the Docker reference](../APPSETTINGS.md#docker) to build both versions.
+
+To run V3 with the existing Compose services, create an untracked
+`compose.v3.yaml` in the repository root:
+
+```yaml
+services:
+  api:
+    build:
+      dockerfile: Dockerfile.v3
+  ui:
+    build:
+      dockerfile: Dockerfile.v3
+```
+
+Copy `.env.api.example` to `.env.api` and `.env.ui.example` to `.env.ui` if
+needed, then replace the placeholders as described in
+[the Docker reference](../APPSETTINGS.md#docker). In `.env.api`, set `Datastore`
+and the selected connection string variable from the table above. For example,
+for PostgreSQL, replace `ConnectionStrings__Occupancy` with:
+
+```dotenv
+Datastore=PostgreSQL
+ConnectionStrings__PostgreSQL='Host=<database-host>;Database=<database>;Username=<user>;Password=<secret>;SSL Mode=VerifyFull'
+```
+
+The database and OIDC provider must be reachable from the API container.
+Compose supplies Memcached, not a database. The default SQL Server setup can
+continue using `ConnectionStrings__Occupancy` without setting `Datastore`.
+
+```sh
+docker compose -f compose.yaml -f compose.v3.yaml up --build -d
+docker compose -f compose.yaml -f compose.v3.yaml ps
+docker compose -f compose.yaml -f compose.v3.yaml logs api ui
+```
+
+The UI is at `http://localhost:5195` and the API at `http://localhost:5236`.
+Use the same `-f` options for subsequent Compose commands. This replaces the
+V2 services in the current Compose project; it does not run both versions
+side by side. Keep the existing HTTPS/proxy, secret-management, and persistent
+key-volume requirements in the Docker reference.
 
 ## Schema initialization and migration tooling
 
