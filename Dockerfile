@@ -1,20 +1,20 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY Monolithic/OccupancyTracker.Shared/OccupancyTracker.Shared.csproj Monolithic/OccupancyTracker.Shared/
-COPY Monolithic/OccupancyTracker.Backend/OccupancyTracker.Backend.csproj Monolithic/OccupancyTracker.Backend/
-COPY Monolithic/OccupancyTracker.Api/OccupancyTracker.Api.csproj Monolithic/OccupancyTracker.Api/
-COPY Monolithic/OccupancyTracker/OccupancyTracker.csproj Monolithic/OccupancyTracker/
+COPY V2/OccupancyTracker.Shared/OccupancyTracker.Shared.csproj V2/OccupancyTracker.Shared/
+COPY V2/OccupancyTracker.Backend/OccupancyTracker.Backend.csproj V2/OccupancyTracker.Backend/
+COPY V2/OccupancyTracker.Api/OccupancyTracker.Api.csproj V2/OccupancyTracker.Api/
+COPY V2/OccupancyTracker/OccupancyTracker.csproj V2/OccupancyTracker/
 # Restore must see Razor components to include the Blazor framework assets.
-COPY Monolithic/ Monolithic/
-RUN dotnet restore Monolithic/OccupancyTracker.Api/OccupancyTracker.Api.csproj \
-    && dotnet restore Monolithic/OccupancyTracker/OccupancyTracker.csproj
+COPY V2/ V2/
+RUN dotnet restore V2/OccupancyTracker.Api/OccupancyTracker.Api.csproj \
+    && dotnet restore V2/OccupancyTracker/OccupancyTracker.csproj
 
 FROM build AS api-publish
-RUN dotnet publish Monolithic/OccupancyTracker.Api/OccupancyTracker.Api.csproj \
+RUN dotnet publish V2/OccupancyTracker.Api/OccupancyTracker.Api.csproj \
     -c Release --no-restore -o /out /p:UseAppHost=false
 
 FROM build AS ui-publish
-RUN dotnet publish Monolithic/OccupancyTracker/OccupancyTracker.csproj \
+RUN dotnet publish V2/OccupancyTracker/OccupancyTracker.csproj \
     -c Release --no-restore -o /out /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
