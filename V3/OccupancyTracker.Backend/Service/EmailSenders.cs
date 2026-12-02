@@ -15,8 +15,8 @@ public sealed class SendGridEmailSender(string apiKey) : IEmailSender
 
     public async Task<EmailSendResult> SendAsync(EmailMessage message, CancellationToken cancellationToken)
     {
-        var mail = MailHelper.CreateSingleEmail(new EmailAddress(message.FromEmailAddress),
-            new EmailAddress(message.ToEmailAddress), message.Subject, message.PlainTextContent, message.HtmlContent);
+        var mail = MailHelper.CreateSingleEmail(new EmailAddress(message.FromEmailAddress, message.FromName),
+            new EmailAddress(message.ToEmailAddress, message.ToName), message.Subject, message.PlainTextContent, message.HtmlContent);
         var response = await client.SendEmailAsync(mail, cancellationToken);
         return new(response.IsSuccessStatusCode, response.IsSuccessStatusCode ? "Email sent" : $"SendGrid: {response.StatusCode}");
     }
