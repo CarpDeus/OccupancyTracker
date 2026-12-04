@@ -52,7 +52,6 @@ also require the SendGrid API key and the public UI hostname.
     "KeyPath": "<shared-api-key-directory>"
   },
   "TrustedProxies": [ "<trusted-proxy-ip>" ],
-  "DatabaseInitialization": { "Enabled": true },
   "BackgroundProcessors": { "Enabled": true },
   "Sqids": [
     {
@@ -153,10 +152,9 @@ or exposure of these keys affects sessions. Configure only trusted proxy IPs in
 forwarded headers. The API issues redirects to the configured public origin.
 Avoid logging query strings on the provider callback and UI `/sso-callback`:
 they contain short-lived authorization or exchange codes.
-Set `BackgroundProcessors:Enabled` and `DatabaseInitialization:Enabled` to
-`false` on all but one API replica. Start the initializing replica first and
-wait for database migration and initialization to finish before starting others.
-This replica guidance applies to V2; V3 runs processors in a separate worker,
+Set `BackgroundProcessors:Enabled` to `false` on all but one V2 API replica.
+Run the matching migrator once and wait for it to succeed before starting API
+replicas. V3 runs processors in a separate worker,
 as described in [V3 configuration](V3/README.md#containers).
 
 The `Default`
@@ -214,42 +212,51 @@ appropriate secret store or environment variables. For ASP.NET Core environment
 variables, use double underscores for nested keys, for example:
 `ConnectionStrings__Occupancy`, `Oidc__ClientSecret`, `Jwt__SigningKey`, and `SendGridKey`.
 
-The API initializes and migrates its database at startup, so it must be able to
-connect to the configured SQL Server. Run the email and occupancy-log queues on
-exactly one API instance.
+The migrator applies migrations and seeds the database before the API starts.
+Both need access to the configured SQL Server. Run the V2 email and occupancy-log
+queues on exactly one API instance.
 
 ## Docker
 
-The root `Dockerfile` builds V2; `Dockerfile.v3` builds V3. Both have `api` and
-`ui` targets using .NET 10 multi-stage builds.
-Both run as the non-root `app` user, listen on port 8080, and include health checks.
+The root `Dockerfile` builds V2; `Dockerfile.v3` builds V3. Both have `migrator`,
+`api`, and `ui` targets using .NET 10 multi-stage builds.
+All run as the non-root `app` user. The API and UI listen on port 8080 and include health checks.
 The UI image contains the complete publish output, including MudBlazor assets.
-From the repository root, build either or both versions with distinct tags:
+From the repository root, build each image from the same commit, using a unique
+release or commit tag:
 
 ```sh
+RELEASE=your-release-or-commit
 # V2
-docker build -f Dockerfile --target api -t occupancy-api:v2 .
-docker build -f Dockerfile --target ui -t occupancy-ui:v2 .
+docker build -f Dockerfile --target migrator -t "occupancy-migrator:v2-$RELEASE" .
+docker build -f Dockerfile --target api -t "occupancy-api:v2-$RELEASE" .
+docker build -f Dockerfile --target ui -t "occupancy-ui:v2-$RELEASE" .
 
 # V3
-docker build -f Dockerfile.v3 --target api -t occupancy-api:v3 .
-docker build -f Dockerfile.v3 --target ui -t occupancy-ui:v3 .
+docker build -f Dockerfile.v3 --target migrator -t "occupancy-migrator:v3-$RELEASE" .
+docker build -f Dockerfile.v3 --target api -t "occupancy-api:v3-$RELEASE" .
+docker build -f Dockerfile.v3 --target worker -t "occupancy-worker:v3-$RELEASE" .
+docker build -f Dockerfile.v3 --target ui -t "occupancy-ui:v3-$RELEASE" .
 ```
 
 The final `.` is the repository-root build context for both Dockerfiles. Build
-both targets for the selected version; without `--target`, only the UI image is
-produced. V3's datastore is selected at runtime, not build time; see
+all targets for the selected version; without `--target`, only the UI image is
+produced. Tags identify matching artifacts, but do not enforce matching runtime
+configuration; use immutable tags or digests and verify the provider and database
+settings independently. Compose builds its own service images by default rather
+than using these example tags. V3's datastore is selected at runtime, not build time; see
 [V3 container configuration](V3/README.md#containers).
 
 Alternatively, use Compose (V2 by default):
 
 ```sh
+cp .env.migrator.example .env.migrator
 cp .env.api.example .env.api
 cp .env.ui.example .env.ui
-# Edit .env.api and .env.ui before starting.
+# Edit all three files before starting.
 docker compose up --build -d
 docker compose ps
-docker compose logs api ui
+docker compose logs migrator api ui
 ```
 
 The example files are for **local Development only** and contain placeholders,
@@ -259,24 +266,44 @@ Generate a signing key with `openssl rand -base64 32`.
 Register `http://localhost:5236/signin-oidc` with your OIDC provider if it allows
 loopback HTTP redirects. Otherwise use HTTPS public endpoints through a proxy.
 The UI is at `http://localhost:5195`. Both published ports bind only to loopback.
-The UI can start while the API is initializing; login shows the readiness
-waiting page until the API is available.
+The UI can start while the migrator is running; it shows a waiting message until
+the API is available and automatically checks again. Login also waits for readiness.
 
 Compose starts Memcached without exposing its port to the host. SQL Server and
-the OIDC provider must already be reachable from the API container; `localhost`
+the OIDC provider must already be reachable from the relevant containers; `localhost`
 in a connection string refers to the container, not your host. Use the database's
 network hostname and credentials, and configure its firewall/TLS appropriately.
 For an existing deployment, retain its Sqids alphabets and JWT signing key.
 Supply a valid SendGrid key and HTTPS UI hostname for invitations; local HTTP
 development cannot exercise HTTPS invitation links without a proxy.
 
-`.env.api` and `.env.ui` are ignored by Git and excluded from Docker builds.
+`.env.migrator`, `.env.api` and `.env.ui` are ignored by Git and excluded from Docker builds.
 Compose injects their settings at runtime; never pass secrets as build arguments
 or put them in image layers. Environment-file secrets are visible to container
 administrators. Use your deployment's secret-management facilities for production.
 Keep tracked appsettings files free of credentials. To supply an untracked JSON
 fallback, mount it read-only at `/app/appsettings.Production.json` rather than
 copying it into the image; environment variables still override its keys.
+
+The migrator uses `.env.migrator`, separate from the API credentials. Configure
+the same database (and, for V3, `Datastore` provider) in the migrator, API, and
+worker. The migration account needs schema modification and seed-data write
+permissions; application accounts can use narrower permissions. A successful job
+exits with code 0; a migration or seed error exits nonzero and blocks dependent
+services. Inspect `docker compose logs migrator`, correct the cause, then rerun
+`docker compose up -d` to retry. Back up the database before upgrades and inspect
+partially applied changes before retrying.
+Remove the obsolete `DatabaseInitialization__Enabled` API setting; the API no
+longer initializes the database.
+
+Compose waits for the job only during startup; it does not supervise database
+availability afterward or coordinate separate Compose projects, hosts, or manual
+starts. Serialize migration jobs across deployments, and ensure the new schema is
+compatible with any old application instances still running (or stop them first).
+For non-Compose deployments, explicitly run the matching migrator and require its
+successful completion before starting the API or V3 worker. A restart of an
+already-running service is not a migration gate. API readiness checks connectivity,
+not whether the schema is current.
 
 The API and UI have separate named key volumes mounted at
 `/var/lib/occupancy/keys`, the image's default `DataProtection:KeyPath`. Compose

@@ -1,7 +1,7 @@
 # V3 configuration
 
 `OccupancyTrackerV3.sln` supports SQL Server, MariaDB 10.11+, and PostgreSQL 14+.
-Configure both the **API** and **worker** hosts; the UI and service interfaces do not change.
+Configure the **migrator**, **API**, and **worker** hosts; the UI and service interfaces do not change.
 Services continue using `IRepositorySessionFactory`, `IRepositorySession`, and
 `ICrudRepository<T>`. The repository registration selects an EF Core provider
 and its context, migrations, and connection string.
@@ -26,8 +26,8 @@ MariaDB uses
 SQL Server uses
 `Server=<host>;Database=<database>;User Id=<user>;Password=<secret>;Encrypt=True;TrustServerCertificate=False`.
 
-Configure the same selected datastore and database connection in both the API
-and worker. Only the selected datastore's connection string is required. Existing SQL Server
+Configure the same selected datastore and database in the migrator, API,
+and worker. Credentials may differ. Only the selected datastore's connection string is required. Existing SQL Server
 deployments may continue using `ConnectionStrings:Occupancy` without setting
 `Datastore`. `ConnectionStrings:SqlServer`, when present, takes precedence over
 that legacy key. Unknown datastore values and missing or blank selected
@@ -78,21 +78,23 @@ The root `Dockerfile.v3` builds the V3 API, worker, and UI independently. Run fr
 repository root, not the `V3` directory:
 
 ```sh
-docker build -f Dockerfile.v3 --target api -t occupancy-api:v3 .
-docker build -f Dockerfile.v3 --target worker -t occupancy-worker:v3 .
-docker build -f Dockerfile.v3 --target ui -t occupancy-ui:v3 .
+RELEASE=your-release-or-commit
+docker build -f Dockerfile.v3 --target migrator -t "occupancy-migrator:v3-$RELEASE" .
+docker build -f Dockerfile.v3 --target api -t "occupancy-api:v3-$RELEASE" .
+docker build -f Dockerfile.v3 --target worker -t "occupancy-worker:v3-$RELEASE" .
+docker build -f Dockerfile.v3 --target ui -t "occupancy-ui:v3-$RELEASE" .
 ```
 
 All images use .NET 10 and run as the non-root `app` user. The API and UI listen
 on port 8080 and include health checks and the same persistent Data Protection
-key path as V2. The worker exposes no HTTP port and does not need key storage.
+key path as V2. The worker and migrator expose no HTTP port and do not need key storage.
 The root `Dockerfile` and default Compose configuration remain V2; see
 [the Docker reference](../APPSETTINGS.md#docker) to build both versions.
 
 To run V3 with the existing Compose services, use the included `compose.v3.yaml`.
-Copy `.env.api.example`, `.env.ui.example`, and `.env.worker.example` to
-`.env.api`, `.env.ui`, and `.env.worker` if needed, then replace the placeholders as described in
-[the Docker reference](../APPSETTINGS.md#docker). In both `.env.api` and `.env.worker`, set `Datastore`
+Copy `.env.migrator.example`, `.env.api.example`, `.env.ui.example`, and `.env.worker.example` to
+`.env.migrator`, `.env.api`, `.env.ui`, and `.env.worker` if needed, then replace the placeholders as described in
+[the Docker reference](../APPSETTINGS.md#docker). In `.env.migrator`, `.env.api`, and `.env.worker`, set `Datastore`
 and the selected connection string variable from the table above. For example,
 for PostgreSQL, replace `ConnectionStrings__Occupancy` with:
 
@@ -103,14 +105,14 @@ ConnectionStrings__PostgreSQL='Host=<database-host>;Database=<database>;Username
 
 Configure the selected email provider and its credentials in `.env.worker`;
 the API only needs the sender identity and invitation domain. The database must
-be reachable from both containers, and the OIDC provider from the API.
+be reachable from all three containers, and the OIDC provider from the API.
 Compose supplies Memcached, not a database. The default SQL Server setup can
 continue using `ConnectionStrings__Occupancy` without setting `Datastore`.
 
 ```sh
 docker compose -f compose.yaml -f compose.v3.yaml up --build -d
 docker compose -f compose.yaml -f compose.v3.yaml ps
-docker compose -f compose.yaml -f compose.v3.yaml logs api worker ui
+docker compose -f compose.yaml -f compose.v3.yaml logs migrator api worker ui
 ```
 
 The UI is at `http://localhost:5195` and the API at `http://localhost:5236`.
@@ -119,21 +121,23 @@ V2 services in the current Compose project; it does not run both versions
 side by side. Keep the existing HTTPS/proxy, secret-management, and persistent
 key-volume requirements in the Docker reference.
 
-The worker waits for the API readiness check before starting in Compose. Other
-deployments must start it only after migrations and seeding have completed.
-If API initialization is disabled, initialize the database separately first.
-The worker does not initialize the database. The old `BackgroundProcessors:Enabled`
-API setting has no effect in V3; deploy a worker to process queued emails and
+The API and worker wait for successful migrator completion in Compose. Other
+deployments must start them only after migrations and seeding have completed.
+Neither initializes the database. The old `DatabaseInitialization:Enabled` and `BackgroundProcessors:Enabled`
+API settings have no effect in V3; deploy a worker to process queued emails and
 occupancy logs. When upgrading, stop processors in old API replicas before
 starting the worker to avoid overlap. Monitor the worker process and logs, and
 restart it on failure.
 
 ## Schema initialization and migration tooling
 
-API startup continues applying migrations and seeding through `IDatabaseMigrator`
-unless `DatabaseInitialization:Enabled=false`. In multi-replica deployments,
-initialize the database once before starting other replicas with initialization
-disabled. The migration account needs schema modification permissions.
+The one-shot migrator applies migrations and seeding through `IDatabaseMigrator`;
+the API no longer does so. For image tagging, configuration alignment,
+permissions, failure recovery, and deployment coordination, see the
+[Docker reference](../APPSETTINGS.md#docker).
+For local development, set `Datastore` and the selected connection string for
+the migrator, then run `dotnet run --project V3/OccupancyTracker.Migrator`
+from the repository root before starting the API and worker.
 
 SQL Server keeps the original `OccupancyContext` migrations and history.
 MariaDB and PostgreSQL have independent initial migrations and snapshots under

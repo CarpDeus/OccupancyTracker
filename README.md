@@ -36,9 +36,10 @@ and default Compose setup build V2; `Dockerfile.v3` builds V3. See
 [Docker build commands](APPSETTINGS.md#docker) for both versions and
 [V3 container configuration](V3/README.md#containers) for V3 datastore settings.
 
-To run in containers, copy `.env.api.example` to `.env.api` and
+To run in containers, copy `.env.migrator.example` to `.env.migrator`,
+`.env.api.example` to `.env.api` and
 `.env.ui.example` to `.env.ui`, fill in the API credentials and a container-reachable
-SQL Server connection string, then run `docker compose up --build -d` from the
+SQL Server connection string for the API and migrator, then run `docker compose up --build -d` from the
 repository root. Open `http://localhost:5195`; the API is at
 `http://localhost:5236`. Compose includes Memcached, but SQL Server and the OIDC
 provider are external prerequisites. See [APPSETTINGS.md](APPSETTINGS.md#docker)
@@ -52,19 +53,22 @@ Supply secrets through your deployment's secret store, not checked-in configurat
 [APPSETTINGS.md](APPSETTINGS.md) for per-host configuration templates and
 placeholder values.
 
-The API initializes the database and runs the email and occupancy-log
-background processors. Migrations live in `OccupancyTracker.Backend`; the
-existing EF migration history is preserved. In a multi-replica deployment, set
-`BackgroundProcessors:Enabled` and `DatabaseInitialization:Enabled` to `false`
-on all but one API replica, and start the initializing replica first. Configure `SendGridKey` and the existing
+The one-shot migrator applies migrations and seeds the database before the API
+starts. The API runs the email and occupancy-log background processors. Migrations
+live in `OccupancyTracker.Backend`; existing EF migration history is preserved.
+In a multi-replica V2 deployment, enable `BackgroundProcessors:Enabled` on only
+one API replica. Configure `SendGridKey` and the existing
 email settings on the API. Set `OccupancyDomain` on the API to the public UI
 hostname (optionally with a port, without a scheme or path); invitation emails
 link to that host over HTTPS.
 
-In development, the API's `http` launch profile listens on `localhost:5236`;
-the UI's development settings point to that address. Start the hosts with:
+In development, configure `ConnectionStrings__Occupancy` for the migrator to
+point to the same database as the API, then run the migrator before starting
+the hosts. The API's `http` launch profile listens on `localhost:5236`; the UI's
+development settings point to that address:
 
 ```sh
+dotnet run --project V2/OccupancyTracker.Migrator
 dotnet run --project V2/OccupancyTracker.Api --launch-profile http
 dotnet run --project V2/OccupancyTracker --launch-profile http
 ```
@@ -80,10 +84,10 @@ API's internal address. Server-side requests use that address; browser login
 redirects still use `Api:BaseAddress`. If omitted, both use `Api:BaseAddress`.
 
 `GET /api/ready` returns `{"ready":true}` after API startup when the database is
-reachable, or HTTP 503 with `{"ready":false}` when it is not. Login checks this
-endpoint from the UI server and waits, retrying automatically, if the API is
-unavailable. Replicas with database initialization disabled still require the
-initializing replica to finish first.
+reachable, or HTTP 503 with `{"ready":false}` when it is not. The UI checks this
+endpoint and displays a waiting message while the API is unavailable, retrying
+automatically. Login also waits before redirecting. The endpoint checks connectivity, not schema version; deployments
+outside Compose must run the matching migrator before starting the API.
 
 The UI maps .NET static-asset endpoints and loads package asset manifests so
 MudBlazor CSS and JavaScript are available outside Development too. Deploy the

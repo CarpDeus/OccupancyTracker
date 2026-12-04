@@ -90,7 +90,6 @@ public sealed class WorkerHostTests
         var configForTest = new Dictionary<string, string?>
         {
             ["BackgroundProcessors:Enabled"] = "true",
-            ["DatabaseInitialization:Enabled"] = "false",
             ["ConnectionStrings:SqlServer"] = "Server=unused;Database=unused;TrustServerCertificate=True",
             ["Datastore"] = "SqlServer",
             ["Oidc:Authority"] = "https://issuer.example",
@@ -114,9 +113,6 @@ public sealed class WorkerHostTests
                     new ConfigurationBuilder().AddInMemoryCollection(configForTest).Build()));
                 builder.ConfigureServices(services =>
                 {
-                    foreach (var descriptor in services.Where(d => d.ServiceType == typeof(IHostedService) &&
-                        d.ImplementationType == typeof(DatabaseInitializationService)).ToList())
-                        services.Remove(descriptor);
                     services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
                     services.RemoveAll<IMemcachedClient>();
                     services.AddSingleton(Mock.Of<IMemcachedClient>());

@@ -4,10 +4,12 @@ COPY V3/OccupancyTracker.Shared/OccupancyTracker.Shared.csproj V3/OccupancyTrack
 COPY V3/OccupancyTracker.Backend/OccupancyTracker.Backend.csproj V3/OccupancyTracker.Backend/
 COPY V3/OccupancyTracker.Api/OccupancyTracker.Api.csproj V3/OccupancyTracker.Api/
 COPY V3/OccupancyTracker.Worker/OccupancyTracker.Worker.csproj V3/OccupancyTracker.Worker/
+COPY V3/OccupancyTracker.Migrator/OccupancyTracker.Migrator.csproj V3/OccupancyTracker.Migrator/
 COPY V3/OccupancyTracker/OccupancyTracker.csproj V3/OccupancyTracker/
 # Restore must see Razor components to include the Blazor framework assets.
 COPY V3/ V3/
 RUN dotnet restore V3/OccupancyTracker.Api/OccupancyTracker.Api.csproj \
+    && dotnet restore V3/OccupancyTracker.Migrator/OccupancyTracker.Migrator.csproj \
     && dotnet restore V3/OccupancyTracker.Worker/OccupancyTracker.Worker.csproj \
     && dotnet restore V3/OccupancyTracker/OccupancyTracker.csproj
 
@@ -22,6 +24,16 @@ RUN dotnet publish V3/OccupancyTracker/OccupancyTracker.csproj \
 FROM build AS worker-publish
 RUN dotnet publish V3/OccupancyTracker.Worker/OccupancyTracker.Worker.csproj \
     -c Release --no-restore -o /out /p:UseAppHost=false
+
+FROM build AS migrator-publish
+RUN dotnet publish V3/OccupancyTracker.Migrator/OccupancyTracker.Migrator.csproj \
+    -c Release --no-restore -o /out /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS migrator
+WORKDIR /app
+USER app
+COPY --from=migrator-publish /out/ ./
+ENTRYPOINT ["dotnet", "OccupancyTracker.Migrator.dll"]
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS worker
 WORKDIR /app

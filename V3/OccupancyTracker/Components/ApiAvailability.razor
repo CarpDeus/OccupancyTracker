@@ -1,0 +1,60 @@
+@implements IDisposable
+@inject ApiReadinessClient Readiness
+
+@if (hasBeenReady)
+{
+    <div hidden="@(!ready)">@ChildContent</div>
+}
+@if (!ready)
+{
+    <div class="pa-4" role="status" aria-live="polite">
+        <h1>Waiting for the API</h1>
+        <p>The API is unavailable. The application will continue automatically when it is ready.</p>
+    </div>
+}
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private readonly CancellationTokenSource cancellation = new();
+    private bool ready;
+    private bool hasBeenReady;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ready = await Readiness.IsReadyAsync(cancellation.Token);
+        hasBeenReady = ready;
+    }
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            _ = MonitorAsync();
+        return Task.CompletedTask;
+    }
+
+    private async Task MonitorAsync()
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(3));
+            while (await timer.WaitForNextTickAsync(cancellation.Token))
+            {
+                var current = await Readiness.IsReadyAsync(cancellation.Token);
+                if (current != ready)
+                {
+                    ready = current;
+                    hasBeenReady |= current;
+                    await InvokeAsync(StateHasChanged);
+                }
+            }
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+    }
+
+    public void Dispose()
+    {
+        cancellation.Cancel();
+        cancellation.Dispose();
+    }
+}
