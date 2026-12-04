@@ -4,22 +4,25 @@
 @inject ProfileApiClient ProfileApi
 @inject NavigationManager NavigatorService
 
-<MudThemeProvider />
+<MudThemeProvider Theme="@BrandTheme.Instance" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
 
 <MudLayout>
-    <MudAppBar Elevation="1" >
-        <MudGrid>
-            <MudItem xs="1">
-                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="DrawerToggle" />
-            </MudItem>
-            <MudItem xs="9"><MudText Typo="Typo.h5" Class="ml-3" Align="Align.Center">Occupancy Tracker</MudText></MudItem>
-            <MudItem xs="2" >
-                <MudButton Variant="Variant.Text" Href="/profile/edit" Size="Size.Small" Class="pa-4 mud-theme-primary">@loggedInUserEMail</MudButton>
-            </MudItem>
-        </MudGrid>
+    <MudAppBar Elevation="1">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="DrawerToggle" />
+        <div class="brand-header">
+            <img src="occupancy-tracker-logo.svg" alt="" class="brand-header-logo" />
+            <div class="brand-header-text">
+                <div class="brand-title">Occupancy Tracker</div>
+                <div class="brand-tagline">Real-Time Building Utilization &amp; Capacity Monitoring</div>
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(loggedInUserEMail))
+        {
+            <MudButton Variant="Variant.Text" Href="/profile/edit" Size="Size.Small" Color="Color.Inherit" Class="brand-profile">@loggedInUserEMail</MudButton>
+        }
     </MudAppBar>
     <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2" >
         <NavMenu IsSuperAdmin="@(userInformation?.IsSuperAdmin == true)" />

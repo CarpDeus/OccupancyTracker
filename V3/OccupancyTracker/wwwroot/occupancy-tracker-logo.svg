@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 695 481" width="695" height="481">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="42%" r="60%" fx="50%" fy="42%">
+      <stop offset="0%" stop-color="#0d5bb5"/><stop offset="55%" stop-color="#043778"/><stop offset="100%" stop-color="#011e47"/>
+    </radialGradient>
+    <linearGradient id="bgBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#024594"/><stop offset="50%" stop-color="#03316e"/><stop offset="100%" stop-color="#011a3d"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1ca849"/><stop offset="60%" stop-color="#5cd647"/><stop offset="100%" stop-color="#9cf24b"/>
+    </linearGradient>
+    <linearGradient id="yellowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffd026"/><stop offset="55%" stop-color="#ffaa14"/><stop offset="100%" stop-color="#ff840a"/>
+    </linearGradient>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff661a"/><stop offset="50%" stop-color="#f02b1d"/><stop offset="100%" stop-color="#c91414"/>
+    </linearGradient>
+    <linearGradient id="needleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#e3f1ff"/><stop offset="100%" stop-color="#a8ccf0"/>
+    </linearGradient>
+    <linearGradient id="buildingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="72%" stop-color="#e8f3ff"/><stop offset="100%" stop-color="#6ca6de" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="buildingSideGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c8e1fa"/><stop offset="75%" stop-color="#8abcf0"/><stop offset="100%" stop-color="#3a7bc4" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="peopleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dcecff"/>
+    </linearGradient>
+    <linearGradient id="barFillGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#45d6ff"/><stop offset="65%" stop-color="#75ebff"/><stop offset="100%" stop-color="#a6f7ff"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1982e6" stop-opacity="0.15"/><stop offset="35%" stop-color="#38b6ff" stop-opacity="0.55"/><stop offset="70%" stop-color="#1982e6" stop-opacity="0.35"/><stop offset="100%" stop-color="#0c52a8" stop-opacity="0.1"/>
+    </linearGradient>
+    <filter id="dropShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#00122e" flood-opacity="0.55"/>
+    </filter>
+    <filter id="subtleGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="695" height="481" fill="url(#bgBase)"/>
+  <rect width="695" height="481" fill="url(#bgGlow)" opacity="0.85"/>
+  <path d="M 0,432 Q 190,468 410,455 T 695,436 L 695,481 L 0,481 Z" fill="url(#waveGrad)"/>
+  <path d="M 0,446 Q 230,478 480,458 T 695,448" fill="none" stroke="#4cc3ff" stroke-width="1.5" stroke-opacity="0.45"/>
+  <g id="gauge" filter="url(#dropShadow)">
+    <path d="M 204.5,167.0 A 140,140 0 0,1 277.4,71.3" fill="none" stroke="url(#greenGrad)" stroke-width="29" stroke-linecap="round"/>
+    <path d="M 288.6,66.2 A 140,140 0 0,1 393.4,66.2" fill="none" stroke="url(#yellowGrad)" stroke-width="29" stroke-linecap="butt"/>
+    <path d="M 404.6,71.3 A 140,140 0 0,1 477.5,167.0" fill="none" stroke="url(#redGrad)" stroke-width="29" stroke-linecap="round"/>
+    <g stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.9">
+      <line x1="243.1" y1="150.4" x2="250.4" y2="153.8"/><line x1="264.6" y1="119.6" x2="270.3" y2="125.3"/>
+      <line x1="300.5" y1="95.8" x2="303.5" y2="103.3"/><line x1="341.0" y1="88.0" x2="341.0" y2="96.0"/>
+      <line x1="381.5" y1="95.8" x2="378.5" y2="103.3"/><line x1="417.4" y1="119.6" x2="411.7" y2="125.3"/>
+      <line x1="438.9" y1="150.4" x2="431.6" y2="153.8"/>
+    </g>
+  </g>
+  <g id="buildings" filter="url(#dropShadow)">
+    <g>
+      <polygon points="214,193 255,176 255,262 214,268" fill="url(#buildingGrad)"/>
+      <polygon points="255,176 266,182 266,260 255,262" fill="url(#buildingSideGrad)"/>
+      <polygon points="227,203 243,197 243,215 227,220" fill="#063e85"/>
+    </g>
+    <g>
+      <polygon points="427,176 468,193 468,268 427,262" fill="url(#buildingGrad)"/>
+      <polygon points="416,182 427,176 427,262 416,260" fill="url(#buildingSideGrad)"/>
+      <polygon points="439,197 455,203 455,220 439,215" fill="#063e85"/>
+    </g>
+    <g>
+      <polygon points="276,142 344,116 344,256 276,258" fill="url(#buildingGrad)"/>
+      <polygon points="344,116 406,142 406,258 344,256" fill="url(#buildingSideGrad)"/>
+      <polygon points="291,154 309,147 309,165 291,171" fill="#063e85"/>
+      <polygon points="315,145 333,138 333,156 315,162" fill="#063e85"/>
+      <polygon points="291,178 309,172 309,190 291,195" fill="#063e85"/>
+      <polygon points="315,169 333,163 333,181 315,187" fill="#063e85"/>
+      <polygon points="355,138 372,145 372,162 355,156" fill="#052f66"/>
+      <polygon points="377,147 393,154 393,170 377,164" fill="#052f66"/>
+      <polygon points="355,163 372,169 372,186 355,180" fill="#052f66"/>
+      <polygon points="377,172 393,178 393,194 377,188" fill="#052f66"/>
+    </g>
+  </g>
+  <g id="needle" filter="url(#dropShadow)">
+    <polygon points="353,153 425,52 365,161" fill="#032b63" stroke="#032b63" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="359" cy="157" r="12.5" fill="#032b63"/>
+    <polygon points="353,153 424,53 365,161" fill="url(#needleGrad)"/>
+    <circle cx="359" cy="157" r="9.5" fill="url(#needleGrad)"/>
+    <circle cx="359" cy="157" r="4" fill="#5b9be0"/>
+  </g>
+  <g id="people" filter="url(#dropShadow)">
+    <g>
+      <circle cx="297" cy="227" r="12.5" fill="#032b63"/><path d="M 275,263 C 275,246 319,246 319,263 Z" fill="#032b63"/>
+      <circle cx="297" cy="227" r="10.2" fill="url(#peopleGrad)"/><path d="M 278,262 C 278,248 316,248 316,262 Z" fill="url(#peopleGrad)"/>
+    </g>
+    <g>
+      <circle cx="385" cy="227" r="12.5" fill="#032b63"/><path d="M 363,263 C 363,246 407,246 407,263 Z" fill="#032b63"/>
+      <circle cx="385" cy="227" r="10.2" fill="url(#peopleGrad)"/><path d="M 366,262 C 366,248 404,248 404,262 Z" fill="url(#peopleGrad)"/>
+    </g>
+    <g>
+      <circle cx="341" cy="216" r="17.5" fill="#032b63"/><path d="M 309,263 C 309,239 373,239 373,263 Z" fill="#032b63"/>
+      <circle cx="341" cy="216" r="14.5" fill="url(#peopleGrad)"/><path d="M 313,261 C 313,242 369,242 369,261 Z" fill="url(#peopleGrad)"/>
+    </g>
+    <path d="M 168,283 Q 341,246 514,283 Q 341,256 168,283 Z" fill="#ffffff"/>
+  </g>
+  <g id="typography" filter="url(#dropShadow)">
+    <text x="347.5" y="340" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-0.5">
+      <tspan fill="#ffffff">Occupancy </tspan><tspan fill="#2bd9ff">Tracker</tspan>
+    </text>
+    <text x="347.5" y="375" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14.2" font-weight="600" letter-spacing="2.3" fill="#e6f2ff">
+      REAL-TIME BUILDING UTILIZATION &amp; CAPACITY MONITORING
+    </text>
+  </g>
+  <g id="progress-bar">
+    <rect x="163" y="409" width="369" height="16" rx="8" ry="8" fill="#0a4a94" fill-opacity="0.7" stroke="#2277cc" stroke-width="1"/>
+    <rect x="163" y="409" width="266" height="16" rx="8" ry="8" fill="url(#barFillGrad)" filter="url(#subtleGlow)"/>
+  </g>
+</svg>
