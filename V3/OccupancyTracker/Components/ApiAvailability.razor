@@ -1,0 +1,46 @@
+@implements IDisposable
+@inject ApiReadinessMonitor Readiness
+
+@if (hasBeenReady)
+{
+    <div @key="readinessVersion" hidden="@(!ready)">@ChildContent</div>
+}
+@if (!ready)
+{
+    <div class="pa-4" role="status" aria-live="polite">
+        <h1>Waiting for the API</h1>
+        <p>The API is unavailable. The application will continue automatically when it is ready.</p>
+    </div>
+}
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool ready;
+    private bool hasBeenReady;
+    private int readinessVersion;
+
+    protected override void OnInitialized()
+    {
+        Readiness.ReadinessChanged += OnReadinessChanged;
+        ready = Readiness.IsReady;
+        hasBeenReady = ready;
+    }
+
+    private void OnReadinessChanged(bool current)
+    {
+        _ = InvokeAsync(() =>
+        {
+            if (current && !ready && hasBeenReady)
+                readinessVersion++;
+            ready = current;
+            hasBeenReady |= current;
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        Readiness.ReadinessChanged -= OnReadinessChanged;
+    }
+}

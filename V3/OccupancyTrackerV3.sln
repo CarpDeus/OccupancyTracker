@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OccupancyTracker.Api", "Occ
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OccupancyTracker.Worker", "OccupancyTracker.Worker\OccupancyTracker.Worker.csproj", "{30B40E44-06E2-4DCE-A730-435AB933A555}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OccupancyTracker.Migrator", "OccupancyTracker.Migrator\OccupancyTracker.Migrator.csproj", "{573C2EE5-F1F1-4539-8EEF-256DD9D3204A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,10 @@ Global
 		{30B40E44-06E2-4DCE-A730-435AB933A555}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{30B40E44-06E2-4DCE-A730-435AB933A555}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{30B40E44-06E2-4DCE-A730-435AB933A555}.Release|Any CPU.Build.0 = Release|Any CPU
+		{573C2EE5-F1F1-4539-8EEF-256DD9D3204A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{573C2EE5-F1F1-4539-8EEF-256DD9D3204A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{573C2EE5-F1F1-4539-8EEF-256DD9D3204A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{573C2EE5-F1F1-4539-8EEF-256DD9D3204A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

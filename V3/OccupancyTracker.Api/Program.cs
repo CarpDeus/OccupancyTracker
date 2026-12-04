@@ -99,13 +99,9 @@ builder.Services.AddScoped<IAdminUtilsService, AdminUtilsService>();
 builder.Services.AddScoped<SsoService>();
 builder.Services.AddScoped<PublicContentService>();
 builder.Services.AddScoped<OrganizationListingService>();
-builder.Services.AddTransient<OccupancyDbInitializer>();
 var configuredSenderAddress = builder.Configuration["Email:FromAddress"] ?? "websupport@secure-scalable.solutions";
 if (!System.Net.Mail.MailAddress.TryCreate(configuredSenderAddress, out var parsedSenderAddress) || parsedSenderAddress.Address != configuredSenderAddress)
     throw new InvalidOperationException("Email:FromAddress must be a single email address.");
-if (builder.Configuration.GetValue("DatabaseInitialization:Enabled", true))
-    builder.Services.AddHostedService<DatabaseInitializationService>();
-
 var app = builder.Build();
 _ = app.Services.GetRequiredService<IDbContextFactory<OccupancyContext>>();
 _ = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<JwtBearerOptions>>()

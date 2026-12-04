@@ -170,8 +170,7 @@ public class AuthorizationTests
             {
                 services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
                 foreach (var descriptor in services.Where(d => d.ServiceType == typeof(IHostedService) &&
-                    (d.ImplementationType == typeof(DatabaseInitializationService) ||
-                     d.ImplementationType == typeof(OccupancyLogProcessor) ||
+                    (d.ImplementationType == typeof(OccupancyLogProcessor) ||
                      d.ImplementationType == typeof(OccupancyEmailProcessor))).ToList())
                     services.Remove(descriptor);
                 services.RemoveAll<IDbContextFactory<OccupancyContext>>();
@@ -1105,8 +1104,7 @@ public class AuthorizationTests
             {
                 services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
                 foreach (var descriptor in services.Where(d => d.ServiceType == typeof(IHostedService) &&
-                    (d.ImplementationType == typeof(DatabaseInitializationService) ||
-                     d.ImplementationType == typeof(OccupancyLogProcessor) ||
+                    (d.ImplementationType == typeof(OccupancyLogProcessor) ||
                      d.ImplementationType == typeof(OccupancyEmailProcessor))).ToList())
                     services.Remove(descriptor);
                 services.RemoveAll<IDbContextFactory<OccupancyContext>>();
@@ -1213,7 +1211,7 @@ public class AuthorizationTests
                 {
                     services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
                     services.AddHttpClient("sso").ConfigurePrimaryHttpMessageHandler(() => handler);
-                    services.AddHttpClient<ApiReadinessClient>().ConfigurePrimaryHttpMessageHandler(() => readiness);
+                    services.AddHttpClient<ApiReadinessClient>("readiness").ConfigurePrimaryHttpMessageHandler(() => readiness);
                 });
             });
             using var client = app.CreateClient(new WebApplicationFactoryClientOptions
@@ -1228,7 +1226,7 @@ public class AuthorizationTests
             waitingLocation.AbsolutePath.Should().Be("/backend-wait");
             QueryHelpers.ParseQuery(waitingLocation.Query)["returnUrl"].ToString().Should().Be("/orgs?tab=1");
             waiting.Headers.CacheControl!.NoStore.Should().BeTrue();
-            (await client.GetStringAsync(waiting.Headers.Location)).Should().Contain("Waiting for the backend");
+            (await client.GetStringAsync(waiting.Headers.Location)).Should().Contain("Waiting for the API");
             readiness.RequestUri!.Host.Should().Be("api");
             readiness.Ready = true;
             var start = await client.GetAsync("/Account/Login?returnUrl=%2Forgs");
@@ -1268,8 +1266,7 @@ public class AuthorizationTests
             builder.ConfigureServices(services =>
             {
                 foreach (var descriptor in services.Where(d => d.ServiceType == typeof(IHostedService) &&
-                    (d.ImplementationType == typeof(DatabaseInitializationService) ||
-                     d.ImplementationType == typeof(OccupancyLogProcessor) ||
+                    (d.ImplementationType == typeof(OccupancyLogProcessor) ||
                      d.ImplementationType == typeof(OccupancyEmailProcessor))).ToList())
                     services.Remove(descriptor);
                 services.AddSingleton(TestSsoOptions());
@@ -1379,6 +1376,8 @@ public class AuthorizationTests
                 builder.ConfigureServices(services =>
                 {
                     services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
+                    services.AddHttpClient<ApiReadinessClient>("readiness")
+                        .ConfigurePrimaryHttpMessageHandler(() => new ReadinessHandler { Ready = true });
                     services.AddHttpClient<TrackerApiClient>()
                         .ConfigurePrimaryHttpMessageHandler(() => new TrackerHandler { Status = HttpStatusCode.NotFound });
                 });

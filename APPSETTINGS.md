@@ -214,17 +214,21 @@ appropriate secret store or environment variables. For ASP.NET Core environment
 variables, use double underscores for nested keys, for example:
 `ConnectionStrings__Occupancy`, `Oidc__ClientSecret`, `Jwt__SigningKey`, and `SendGridKey`.
 
-The API initializes and migrates its database at startup, so it must be able to
-connect to the configured SQL Server. Run the email and occupancy-log queues on
-exactly one API instance.
+The V2 API initializes and migrates its database at startup, so it must be able
+to connect to the configured SQL Server. Run the email and occupancy-log queues
+on exactly one API instance. V3 uses a separate one-shot migrator; run
+`V3/OccupancyTracker.Migrator` successfully before starting the API and worker.
+See [V3 configuration](V3/README.md#schema-initialization-and-migration-tooling)
+for the V3 workflow.
 
 ## Docker
 
 The root `Dockerfile` builds V2; `Dockerfile.v3` builds V3. Both have `api` and
-`ui` targets using .NET 10 multi-stage builds.
-Both run as the non-root `app` user, listen on port 8080, and include health checks.
-The UI image contains the complete publish output, including MudBlazor assets.
-From the repository root, build either or both versions with distinct tags:
+`ui` targets using .NET 10 multi-stage builds; V3 also has `worker` and
+`migrator` targets. All run as the non-root `app` user. The API and UI listen
+on port 8080 and include health checks. The UI image contains the complete
+publish output, including MudBlazor assets. From the repository root, build
+either or both versions with distinct tags:
 
 ```sh
 # V2
@@ -232,14 +236,20 @@ docker build -f Dockerfile --target api -t occupancy-api:v2 .
 docker build -f Dockerfile --target ui -t occupancy-ui:v2 .
 
 # V3
+docker build -f Dockerfile.v3 --target migrator -t occupancy-migrator:v3 .
 docker build -f Dockerfile.v3 --target api -t occupancy-api:v3 .
+docker build -f Dockerfile.v3 --target worker -t occupancy-worker:v3 .
 docker build -f Dockerfile.v3 --target ui -t occupancy-ui:v3 .
 ```
 
 The final `.` is the repository-root build context for both Dockerfiles. Build
-both targets for the selected version; without `--target`, only the UI image is
-produced. V3's datastore is selected at runtime, not build time; see
+all required targets for the selected version; without `--target`, only the UI
+image is produced. V3's datastore is selected at runtime, not build time; see
 [V3 container configuration](V3/README.md#containers).
+Run the V3 migrator once against the selected database before starting V3 API
+or worker instances. Its environment must select the same datastore and
+database as those services; credentials may differ. See the V3 configuration
+guide.
 
 Alternatively, use Compose (V2 by default):
 
@@ -251,6 +261,12 @@ docker compose up --build -d
 docker compose ps
 docker compose logs api ui
 ```
+
+For V3, use `compose.v3.yaml` together with the base Compose file as described
+in [V3 container configuration](V3/README.md#containers). Configure
+`.env.migrator` from `.env.migrator.example` with the selected datastore and
+database connection. The V3 API and worker wait for successful migrator
+completion in Compose; non-Compose deployments must enforce that ordering too.
 
 The example files are for **local Development only** and contain placeholders,
 not working credentials. They disable application HTTPS redirects so the
