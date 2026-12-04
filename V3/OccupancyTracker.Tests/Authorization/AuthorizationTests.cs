@@ -1392,7 +1392,9 @@ public class AuthorizationTests
                 html.Should().Contain("--mud-appbar-height:")
                     .And.Contain("--mud-drawer-width-left:")
                     .And.Contain("Real-Time Building Utilization & Capacity Monitoring")
-                    .And.Contain("occupancy-tracker-logo.svg")
+                    .And.Contain("occupancy-tracker-logo-tight.svg")
+                    .And.Contain("rel=\"icon\" type=\"image/svg+xml\" href=\"favicon.svg\"")
+                    .And.Contain("rel=\"alternate icon\" href=\"favicon.ico\"")
                     .And.Contain("href=\"app.css\"")
                     .And.Contain("Segoe UI")
                     .And.Contain("Helvetica Neue");
@@ -1406,7 +1408,7 @@ public class AuthorizationTests
             }
             var home = await client.GetStringAsync("/");
             home.Should().Contain("class=\"home-logo\"");
-            using var logo = await client.GetAsync("/occupancy-tracker-logo.svg");
+            using var logo = await client.GetAsync("/occupancy-tracker-logo-tight.svg");
             logo.StatusCode.Should().Be(HttpStatusCode.OK);
             logo.Content.Headers.ContentType!.MediaType.Should().Be("image/svg+xml");
             using var styles = await client.GetAsync("/app.css");
