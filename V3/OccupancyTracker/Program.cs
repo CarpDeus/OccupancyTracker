@@ -134,6 +134,7 @@ namespace OccupancyTracker
 
             if (app.Configuration.GetValue("HttpsRedirection:Enabled", true))
                 app.UseHttpsRedirection();
+            app.UseStaticFiles();
             app.MapStaticAssets();
             app.UseAuthentication();
             app.UseAuthorization();
