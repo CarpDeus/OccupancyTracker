@@ -48,7 +48,9 @@ public sealed class ApiAvailabilityTests
                 parameters.AddChildContent(builder => RenderContent(builder, secondCounter, applicationContent)));
 
             // Assert
-            component.Markup.Should().Contain(waitingMessage).And.NotContain(applicationContent);
+            component.Markup.Should().Contain(waitingMessage)
+                .And.Contain("Real-Time Building Utilization &amp; Capacity Monitoring")
+                .And.NotContain(applicationContent);
             secondComponent.Markup.Should().Contain(waitingMessage).And.NotContain(applicationContent);
             handler.Ready = true;
             component.WaitForAssertion(() =>

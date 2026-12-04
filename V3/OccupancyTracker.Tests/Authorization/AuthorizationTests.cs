@@ -1386,13 +1386,32 @@ public class AuthorizationTests
             {
                 BaseAddress = new Uri("https://ui.example"), AllowAutoRedirect = false
             });
-            foreach (var path in new[] { "/", "/trackers/missing" })
+            foreach (var path in new[] { "/", "/backend-wait", "/trackers/missing" })
             {
-                var html = await client.GetStringAsync(path);
+                var html = WebUtility.HtmlDecode(await client.GetStringAsync(path));
                 html.Should().Contain("--mud-appbar-height:")
                     .And.Contain("--mud-drawer-width-left:")
-                    .And.Contain("--mud-palette-primary:");
+                    .And.Contain("Real-Time Building Utilization & Capacity Monitoring")
+                    .And.Contain("occupancy-tracker-logo.svg")
+                    .And.Contain("href=\"app.css\"")
+                    .And.Contain("Segoe UI")
+                    .And.Contain("Helvetica Neue");
+                html.Should().Contain("--mud-palette-primary: rgba(1,30,71,1)")
+                    .And.Contain("--mud-palette-secondary: rgba(13,91,181,1)")
+                    .And.Contain("--mud-palette-info: rgba(0,124,156,1)")
+                    .And.Contain("--mud-palette-success: rgba(20,122,53,1)")
+                    .And.Contain("--mud-palette-warning: rgba(138,104,0,1)")
+                    .And.Contain("--mud-palette-warning-text: rgba(255,255,255,1)")
+                    .And.Contain("--mud-palette-error: rgba(201,20,20,1)");
             }
+            var home = await client.GetStringAsync("/");
+            home.Should().Contain("class=\"home-logo\"");
+            using var logo = await client.GetAsync("/occupancy-tracker-logo.svg");
+            logo.StatusCode.Should().Be(HttpStatusCode.OK);
+            logo.Content.Headers.ContentType!.MediaType.Should().Be("image/svg+xml");
+            using var styles = await client.GetAsync("/app.css");
+            styles.StatusCode.Should().Be(HttpStatusCode.OK);
+            (await styles.Content.ReadAsStringAsync()).Should().Contain(".brand-header").And.Contain(".home-logo");
         }
         finally
         {
