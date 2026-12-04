@@ -1180,7 +1180,7 @@ public class AuthorizationTests
                 {
                     services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
                     services.AddHttpClient("sso").ConfigurePrimaryHttpMessageHandler(() => handler);
-                    services.AddHttpClient<ApiReadinessClient>().ConfigurePrimaryHttpMessageHandler(() => readiness);
+                    services.AddHttpClient<ApiReadinessClient>("readiness").ConfigurePrimaryHttpMessageHandler(() => readiness);
                 });
             });
             using var client = app.CreateClient(new WebApplicationFactoryClientOptions
@@ -1345,7 +1345,7 @@ public class AuthorizationTests
                 builder.ConfigureServices(services =>
                 {
                     services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
-                    services.AddHttpClient<ApiReadinessClient>()
+                    services.AddHttpClient<ApiReadinessClient>("readiness")
                         .ConfigurePrimaryHttpMessageHandler(() => new ReadinessHandler { Ready = true });
                     services.AddHttpClient<TrackerApiClient>()
                         .ConfigurePrimaryHttpMessageHandler(() => new TrackerHandler { Status = HttpStatusCode.NotFound });

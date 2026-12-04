@@ -1,5 +1,5 @@
 @implements IDisposable
-@inject ApiReadinessClient Readiness
+@inject ApiReadinessMonitor Readiness
 
 @if (hasBeenReady)
 {
@@ -16,45 +16,28 @@
 @code {
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    private readonly CancellationTokenSource cancellation = new();
     private bool ready;
     private bool hasBeenReady;
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        ready = await Readiness.IsReadyAsync(cancellation.Token);
+        Readiness.ReadinessChanged += OnReadinessChanged;
+        ready = Readiness.IsReady;
         hasBeenReady = ready;
     }
 
-    protected override Task OnAfterRenderAsync(bool firstRender)
+    private void OnReadinessChanged(bool current)
     {
-        if (firstRender)
-            _ = MonitorAsync();
-        return Task.CompletedTask;
-    }
-
-    private async Task MonitorAsync()
-    {
-        try
+        _ = InvokeAsync(() =>
         {
-            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(3));
-            while (await timer.WaitForNextTickAsync(cancellation.Token))
-            {
-                var current = await Readiness.IsReadyAsync(cancellation.Token);
-                if (current != ready)
-                {
-                    ready = current;
-                    hasBeenReady |= current;
-                    await InvokeAsync(StateHasChanged);
-                }
-            }
-        }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+            ready = current;
+            hasBeenReady |= current;
+            StateHasChanged();
+        });
     }
 
     public void Dispose()
     {
-        cancellation.Cancel();
-        cancellation.Dispose();
+        Readiness.ReadinessChanged -= OnReadinessChanged;
     }
 }

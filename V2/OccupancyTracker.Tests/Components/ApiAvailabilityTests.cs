@@ -4,6 +4,7 @@ using Bunit;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using NUnit.Framework;
 using OccupancyTracker.Components;
 using OccupancyTracker.Service;
@@ -13,29 +14,65 @@ namespace OccupancyTracker.Tests.Components;
 public sealed class ApiAvailabilityTests
 {
     [Test]
-    public void WaitsForApiAndUpdatesWhenAvailabilityChanges()
+    public async Task WaitsForApiAndUpdatesWhenAvailabilityChanges()
     {
+        const string waitingMessage = "Waiting for the API";
+        const string applicationContent = "Application content";
+
+        // Arrange
         using var context = new BunitContext();
+        using var secondContext = new BunitContext();
         using var handler = new ReadinessHandler();
-        using var http = new HttpClient(handler) { BaseAddress = new Uri("http://api/") };
-        context.Services.AddSingleton(new ApiReadinessClient(http, NullLogger<ApiReadinessClient>.Instance));
+        var clients = new Mock<IHttpClientFactory>();
+        clients.Setup(factory => factory.CreateClient("readiness"))
+            .Returns(() => new HttpClient(handler) { BaseAddress = new Uri("http://api/") });
+        var readiness = new ApiReadinessMonitor(
+            clients.Object,
+            NullLogger<ApiReadinessClient>.Instance,
+            TimeSpan.FromMilliseconds(20));
+        context.Services.AddSingleton(readiness);
+        secondContext.Services.AddSingleton(readiness);
         context.Services.AddSingleton<NavigatorService>();
-        var component = context.Render<ApiAvailability>(parameters =>
-            parameters.AddChildContent("<p>Application content</p>"));
-
-        component.Markup.Should().Contain("Waiting for the API").And.NotContain("Application content");
-        handler.Ready = true;
-        component.WaitForAssertion(() =>
+        secondContext.Services.AddSingleton<NavigatorService>();
+        await readiness.StartAsync(CancellationToken.None);
+        try
         {
-            component.Markup.Should().Contain("Application content").And.NotContain("Waiting for the API");
-        }, TimeSpan.FromSeconds(6));
+            // Act
+            var component = context.Render<ApiAvailability>(parameters =>
+                parameters.AddChildContent($"<p>{applicationContent}</p>"));
+            var secondComponent = secondContext.Render<ApiAvailability>(parameters =>
+                parameters.AddChildContent($"<p>{applicationContent}</p>"));
 
-        handler.Ready = false;
-        component.WaitForAssertion(() =>
+            // Assert
+            component.Markup.Should().Contain(waitingMessage).And.NotContain(applicationContent);
+            secondComponent.Markup.Should().Contain(waitingMessage).And.NotContain(applicationContent);
+            handler.Ready = true;
+            component.WaitForAssertion(() =>
+            {
+                component.Markup.Should().Contain(applicationContent).And.NotContain(waitingMessage);
+            }, TimeSpan.FromSeconds(2));
+            secondComponent.WaitForAssertion(() =>
+            {
+                secondComponent.Markup.Should().Contain(applicationContent).And.NotContain(waitingMessage);
+            }, TimeSpan.FromSeconds(2));
+
+            handler.Ready = false;
+            component.WaitForAssertion(() =>
+            {
+                component.Markup.Should().Contain(waitingMessage);
+                component.Find("div[hidden]").TextContent.Should().Contain(applicationContent);
+            }, TimeSpan.FromSeconds(2));
+            secondComponent.WaitForAssertion(() =>
+            {
+                secondComponent.Markup.Should().Contain(waitingMessage);
+                secondComponent.Find("div[hidden]").TextContent.Should().Contain(applicationContent);
+            }, TimeSpan.FromSeconds(2));
+            clients.Verify(factory => factory.CreateClient("readiness"), Times.AtLeastOnce);
+        }
+        finally
         {
-            component.Markup.Should().Contain("Waiting for the API");
-            component.Find("div[hidden]").TextContent.Should().Contain("Application content");
-        }, TimeSpan.FromSeconds(6));
+            await readiness.StopAsync(CancellationToken.None);
+        }
     }
 
     private sealed class ReadinessHandler : HttpMessageHandler

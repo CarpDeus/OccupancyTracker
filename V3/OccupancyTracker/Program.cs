@@ -63,11 +63,14 @@ namespace OccupancyTracker
             builder.Services.AddHttpClient("sso", client =>
                 client.BaseAddress = apiAddresses.Internal)
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-            builder.Services.AddHttpClient<ApiReadinessClient>(client =>
+            builder.Services.AddHttpClient<ApiReadinessClient>("readiness", client =>
             {
                 client.BaseAddress = apiAddresses.Internal;
                 client.Timeout = TimeSpan.FromSeconds(3);
             }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+            builder.Services.AddSingleton<ApiReadinessMonitor>();
+            builder.Services.AddHostedService<ApiReadinessMonitor>(services =>
+                services.GetRequiredService<ApiReadinessMonitor>());
             builder.Services.AddHttpClient<TrackerApiClient>(client =>
                 client.BaseAddress = apiAddresses.Internal)
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
