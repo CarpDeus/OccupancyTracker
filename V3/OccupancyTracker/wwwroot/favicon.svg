@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#0a4a8f"/>
+      <stop offset="55%" stop-color="#042958"/>
+      <stop offset="100%" stop-color="#021836"/>
+    </radialGradient>
+    <linearGradient id="greenArc" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1ca64c"/>
+      <stop offset="100%" stop-color="#7ce843"/>
+    </linearGradient>
+    <linearGradient id="orangeArc" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffc815"/>
+      <stop offset="100%" stop-color="#ff8c00"/>
+    </linearGradient>
+    <linearGradient id="redArc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff5e14"/>
+      <stop offset="100%" stop-color="#c90c0c"/>
+    </linearGradient>
+    <linearGradient id="bldgLight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#dbeafe"/>
+      <stop offset="100%" stop-color="#8ab4e8"/>
+    </linearGradient>
+    <linearGradient id="bldgSide" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#dbeafe"/>
+      <stop offset="75%" stop-color="#93c5fd"/>
+      <stop offset="100%" stop-color="#4b83c3"/>
+    </linearGradient>
+    <filter id="dropShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#010e24" flood-opacity="0.65"/>
+    </filter>
+    <clipPath id="roundedSquare">
+      <rect x="0" y="0" width="512" height="512" rx="108" ry="108"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#roundedSquare)">
+    <rect x="0" y="0" width="512" height="512" fill="url(#bgGrad)"/>
+
+    <!-- Gauge Arcs -->
+    <path d="M 76.0 246.0 A 184 184 0 0 1 181.0 116.5"
+          fill="none" stroke="url(#greenArc)" stroke-width="46" stroke-linecap="round" filter="url(#dropShadow)"/>
+    <path d="M 181.0 116.5 A 184 184 0 0 1 331.0 116.5"
+          fill="none" stroke="url(#orangeArc)" stroke-width="46" stroke-linecap="butt" filter="url(#dropShadow)"/>
+    <path d="M 331.0 116.5 A 184 184 0 0 1 436.0 246.0"
+          fill="none" stroke="url(#redArc)" stroke-width="46" stroke-linecap="round" filter="url(#dropShadow)"/>
+
+    <!-- Left wing -->
+    <polygon points="92,254 148,234 148,414 92,414" fill="url(#bldgLight)"/>
+    <polygon points="148,234 166,244 166,414 148,414" fill="url(#bldgSide)"/>
+    <polygon points="108,268 134,259 134,289 108,298" fill="#073770"/>
+
+    <!-- Right wing -->
+    <polygon points="364,234 420,254 420,414 364,414" fill="url(#bldgLight)"/>
+    <polygon points="346,244 364,234 364,414 346,414" fill="url(#bldgSide)"/>
+    <polygon points="378,259 404,268 404,298 378,289" fill="#073770"/>
+
+    <!-- Center main building -->
+    <polygon points="172,194 256,160 256,414 172,414" fill="url(#bldgLight)"/>
+    <polygon points="256,160 340,194 340,414 256,414" fill="url(#bldgSide)"/>
+
+    <!-- Center building windows -->
+    <polygon points="190,214 215,204 215,231 190,241" fill="#073770"/>
+    <polygon points="223,201 246,192 246,219 223,228" fill="#073770"/>
+    <polygon points="190,253 215,243 215,270 190,280" fill="#073770"/>
+    <polygon points="223,240 246,231 246,258 223,267" fill="#073770"/>
+
+    <polygon points="266,192 289,201 289,228 266,219" fill="#073770"/>
+    <polygon points="297,204 322,214 322,241 297,231" fill="#073770"/>
+    <polygon points="266,231 289,240 289,267 266,258" fill="#073770"/>
+    <polygon points="297,243 322,253 322,280 297,270" fill="#073770"/>
+
+    <!-- Gauge Needle -->
+    <g filter="url(#dropShadow)">
+      <polygon points="262,218 282,230 364,74" fill="#ffffff" stroke="#042958" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="272" cy="224" r="17" fill="#ffffff" stroke="#042958" stroke-width="5"/>
+      <circle cx="272" cy="224" r="6" fill="#3b82f6"/>
+    </g>
+
+    <!-- Foreground People Silhouettes -->
+    <circle cx="194" cy="348" r="22" fill="#ffffff" stroke="#042958" stroke-width="6"/>
+    <path d="M 162 414 C 162 388, 226 388, 226 414 Z" fill="#ffffff" stroke="#042958" stroke-width="6" stroke-linejoin="round"/>
+
+    <circle cx="318" cy="348" r="22" fill="#ffffff" stroke="#042958" stroke-width="6"/>
+    <path d="M 286 414 C 286 388, 350 388, 350 414 Z" fill="#ffffff" stroke="#042958" stroke-width="6" stroke-linejoin="round"/>
+
+    <circle cx="256" cy="331" r="27" fill="#ffffff" stroke="#042958" stroke-width="7"/>
+    <path d="M 212 416 C 212 382, 300 382, 300 416 Z" fill="#ffffff" stroke="#042958" stroke-width="7" stroke-linejoin="round"/>
+
+    <!-- Horizon curve -->
+    <path d="M 60 428 Q 256 396 452 428 Q 256 410 60 428 Z" fill="#ffffff" filter="url(#dropShadow)"/>
+  </g>
+</svg>

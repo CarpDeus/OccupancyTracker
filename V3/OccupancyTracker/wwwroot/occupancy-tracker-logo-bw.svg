@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 340" width="420" height="340">
+  <defs>
+    <clipPath id="rounded-clip">
+      <rect x="0" y="0" width="420" height="340" rx="64" ry="64"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#rounded-clip)">
+    <!-- Pure White Background -->
+    <rect x="0" y="0" width="420" height="340" fill="#ffffff"/>
+
+    <!-- Gauge Arc Segments (Solid Black with White Separators) -->
+    <!-- Left Segment -->
+    <path d="M 76 182 A 136 136 0 0 1 138 66" fill="none" stroke="#000000" stroke-width="26" stroke-linecap="round"/>
+    <!-- Middle Segment -->
+    <path d="M 152 58 A 136 136 0 0 1 268 58" fill="none" stroke="#000000" stroke-width="26" stroke-linecap="round"/>
+    <!-- Right Segment -->
+    <path d="M 282 66 A 136 136 0 0 1 344 182" fill="none" stroke="#000000" stroke-width="26" stroke-linecap="round"/>
+
+    <!-- Tick Marks -->
+    <g stroke="#000000" stroke-width="3.5" stroke-linecap="round">
+      <line x1="112" y1="158" x2="121" y2="162"/>
+      <line x1="132" y1="118" x2="140" y2="124"/>
+      <line x1="168" y1="90" x2="173" y2="99"/>
+      <line x1="210" y1="80" x2="210" y2="90"/>
+      <line x1="252" y1="90" x2="247" y2="99"/>
+      <line x1="288" y1="118" x2="280" y2="124"/>
+      <line x1="308" y1="158" x2="299" y2="162"/>
+    </g>
+
+    <!-- Left Building -->
+    <g>
+      <polygon points="84,210 120,192 120,282 84,282" fill="#000000"/>
+      <polygon points="120,192 142,202 142,282 120,282" fill="#000000"/>
+      <line x1="120" y1="192" x2="120" y2="282" stroke="#ffffff" stroke-width="2"/>
+      <!-- Window -->
+      <polygon points="94,224 110,217 110,235 94,241" fill="#ffffff"/>
+    </g>
+
+    <!-- Right Building -->
+    <g>
+      <polygon points="336,210 300,192 300,282 336,282" fill="#000000"/>
+      <polygon points="300,192 278,202 278,282 300,282" fill="#000000"/>
+      <line x1="300" y1="192" x2="300" y2="282" stroke="#ffffff" stroke-width="2"/>
+      <!-- Window -->
+      <polygon points="326,224 310,217 310,235 326,241" fill="#ffffff"/>
+    </g>
+
+    <!-- Center Main Building -->
+    <g>
+      <!-- Left Facade -->
+      <polygon points="150,152 210,124 210,282 150,282" fill="#000000"/>
+      <!-- Right Facade -->
+      <polygon points="210,124 270,152 270,282 210,282" fill="#000000"/>
+      <!-- Center Ridge Line -->
+      <line x1="210" y1="124" x2="210" y2="282" stroke="#ffffff" stroke-width="2.5"/>
+
+      <!-- Left Windows (4 panes) -->
+      <polygon points="162,168 180,160 180,176 162,184" fill="#ffffff"/>
+      <polygon points="185,158 202,150 202,166 185,174" fill="#ffffff"/>
+      <polygon points="162,190 180,182 180,198 162,206" fill="#ffffff"/>
+      <polygon points="185,180 202,172 202,188 185,196" fill="#ffffff"/>
+
+      <!-- Right Windows (4 panes) -->
+      <polygon points="258,168 240,160 240,176 258,184" fill="#ffffff"/>
+      <polygon points="235,158 218,150 218,166 235,174" fill="#ffffff"/>
+      <polygon points="258,190 240,182 240,198 258,206" fill="#ffffff"/>
+      <polygon points="235,180 218,172 218,188 235,196" fill="#ffffff"/>
+    </g>
+
+    <!-- Gauge Needle (with white outline for clear contrast over building) -->
+    <g>
+      <polygon points="216,174 286,44 227,181" fill="#000000" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="221.5" cy="177.5" r="10.5" fill="#000000" stroke="#ffffff" stroke-width="3"/>
+      <circle cx="221.5" cy="177.5" r="4" fill="#ffffff"/>
+    </g>
+
+    <!-- People Silhouettes (Black with White Halos for Separation) -->
+    <g>
+      <!-- Left Person -->
+      <circle cx="170" cy="246" r="11.5" fill="#000000" stroke="#ffffff" stroke-width="3"/>
+      <path d="M 151 278 C 151 266, 189 266, 189 278 Z" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+
+      <!-- Right Person -->
+      <circle cx="250" cy="246" r="11.5" fill="#000000" stroke="#ffffff" stroke-width="3"/>
+      <path d="M 231 278 C 231 266, 269 266, 269 278 Z" fill="#000000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+
+      <!-- Center Person -->
+      <circle cx="210" cy="238" r="15.5" fill="#000000" stroke="#ffffff" stroke-width="3.5"/>
+      <path d="M 183 278 C 183 261, 237 261, 237 278 Z" fill="#000000" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Clean White Cutout Mask under Horizon -->
+    <path d="M 60 282 Q 210 264 360 282 L 360 310 L 60 310 Z" fill="#ffffff"/>
+
+    <!-- Curved Horizon Line -->
+    <path d="M 68 294 Q 210 272 352 294 Q 210 278 68 294 Z" fill="#000000"/>
+  </g>
+</svg>

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 340" width="420" height="340">
+  <defs>
+    <clipPath id="rounded-clip">
+      <rect x="0" y="0" width="420" height="340" rx="64" ry="64" />
+    </clipPath>
+    <radialGradient id="bg-grad" cx="50%" cy="45%" r="65%" fx="50%" fy="45%">
+      <stop offset="0%" stop-color="#05458c" />
+      <stop offset="60%" stop-color="#022d63" />
+      <stop offset="100%" stop-color="#011c42" />
+    </radialGradient>
+    <linearGradient id="green-arc" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1ca638" />
+      <stop offset="100%" stop-color="#7ef230" />
+    </linearGradient>
+    <linearGradient id="yellow-arc" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#ffd500" />
+      <stop offset="100%" stop-color="#ff8c00" />
+    </linearGradient>
+    <linearGradient id="red-arc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff5900" />
+      <stop offset="100%" stop-color="#c90808" />
+    </linearGradient>
+    <linearGradient id="bldg-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#d4e7fc" />
+      <stop offset="100%" stop-color="#2c64a8" stop-opacity="0.15" />
+    </linearGradient>
+    <linearGradient id="bldg-side-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e3f0ff" />
+      <stop offset="55%" stop-color="#a8ccf5" />
+      <stop offset="100%" stop-color="#1f4d87" stop-opacity="0.15" />
+    </linearGradient>
+    <linearGradient id="person-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#cce2fa" />
+    </linearGradient>
+    <filter id="drop-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#001029" flood-opacity="0.6" />
+    </filter>
+  </defs>
+
+  <g clip-path="url(#rounded-clip)">
+    <!-- Background -->
+    <rect x="0" y="0" width="420" height="340" rx="64" ry="64" fill="url(#bg-grad)" />
+
+    <!-- Gauge Group -->
+    <g transform="translate(210, 178)">
+      <!-- Gauge Arcs (Radius = 136, Stroke = 28) -->
+      <!-- Green Segment: 192 deg to 244 deg -->
+      <path d="M -133.0 -28.3 A 136 136 0 0 1 -59.6 -122.2"
+            fill="none" stroke="url(#green-arc)" stroke-width="28" stroke-linecap="round" filter="url(#drop-shadow)" />
+      <!-- Red Segment: 296 deg to 348 deg -->
+      <path d="M 59.6 -122.2 A 136 136 0 0 1 133.0 -28.3"
+            fill="none" stroke="url(#red-arc)" stroke-width="28" stroke-linecap="round" filter="url(#drop-shadow)" />
+      <!-- Yellow/Orange Segment: 244 deg to 296 deg -->
+      <path d="M -59.6 -122.2 A 136 136 0 0 1 59.6 -122.2"
+            fill="none" stroke="url(#yellow-arc)" stroke-width="28" stroke-linecap="round" filter="url(#drop-shadow)" />
+
+      <!-- Subtle Gauge Ticks -->
+      <g stroke="#d9ebff" stroke-width="3" stroke-linecap="round" opacity="0.85">
+        <line x1="-102" y1="-22" x2="-94" y2="-20" />
+        <line x1="-88" y1="-56" x2="-81" y2="-51" />
+        <line x1="-60" y1="-85" x2="-55" y2="-78" />
+        <line x1="-22" y1="-102" x2="-20" y2="-94" />
+        <line x1="22" y1="-102" x2="20" y2="-94" />
+        <line x1="60" y1="-85" x2="55" y2="-78" />
+        <line x1="88" y1="-56" x2="81" y2="-51" />
+        <line x1="102" y1="-22" x2="94" y2="-20" />
+      </g>
+
+      <!-- Left Side Building -->
+      <g filter="url(#drop-shadow)">
+        <polygon points="-112,24 -76,12 -76,105 -112,105" fill="url(#bldg-grad)" />
+        <polygon points="-76,12 -58,20 -58,105 -76,105" fill="url(#bldg-side-grad)" />
+        <polygon points="-102,38 -86,33 -86,49 -102,54" fill="#06356e" />
+      </g>
+
+      <!-- Right Side Building -->
+      <g filter="url(#drop-shadow)">
+        <polygon points="76,12 112,24 112,105 76,105" fill="url(#bldg-grad)" />
+        <polygon points="58,20 76,12 76,105 58,105" fill="url(#bldg-side-grad)" />
+        <polygon points="86,33 102,38 102,54 86,49" fill="#06356e" />
+      </g>
+
+      <!-- Center Main Building -->
+      <g filter="url(#drop-shadow)">
+        <!-- Left Face -->
+        <polygon points="-58,-44 -2,-64 -2,105 -58,105" fill="url(#bldg-grad)" />
+        <!-- Right Face -->
+        <polygon points="-2,-64 54,-44 54,105 -2,105" fill="url(#bldg-side-grad)" />
+
+        <!-- Left Windows -->
+        <polygon points="-46,-30 -31,-35 -31,-19 -46,-14" fill="#042959" />
+        <polygon points="-26,-37 -11,-42 -11,-26 -26,-21" fill="#042959" />
+        <polygon points="-46,-8 -31,-13 -31,3 -46,8" fill="#042959" />
+        <polygon points="-26,-15 -11,-20 -11,-4 -26,1" fill="#042959" />
+
+        <!-- Right Windows -->
+        <polygon points="9,-42 24,-37 24,-21 9,-26" fill="#042959" />
+        <polygon points="29,-35 44,-30 44,-14 29,-19" fill="#042959" />
+        <polygon points="9,-20 24,-15 24,1 9,-4" fill="#042959" />
+        <polygon points="29,-13 44,-8 44,8 29,3" fill="#042959" />
+      </g>
+
+      <!-- Gauge Needle (pointing to ~302 deg / orange-red boundary) -->
+      <g transform="translate(8, -14) rotate(32)" filter="url(#drop-shadow)">
+        <polygon points="-7,0 0,-138 7,0" fill="#ffffff" stroke="#02244d" stroke-width="2.5" stroke-linejoin="round" />
+        <circle cx="0" cy="0" r="10.5" fill="#ffffff" stroke="#02244d" stroke-width="3" />
+        <circle cx="0" cy="0" r="4.5" fill="#1e62b5" />
+      </g>
+
+      <!-- People Icons Foreground -->
+      <g filter="url(#drop-shadow)">
+        <!-- Left Person -->
+        <circle cx="-46" cy="65" r="10.5" fill="url(#person-grad)" stroke="#02244d" stroke-width="3" />
+        <path d="M -64,97 C -64,83 -28,83 -28,97 Z" fill="url(#person-grad)" stroke="#02244d" stroke-width="3" stroke-linejoin="round" />
+
+        <!-- Right Person -->
+        <circle cx="46" cy="65" r="10.5" fill="url(#person-grad)" stroke="#02244d" stroke-width="3" />
+        <path d="M 28,97 C 28,83 64,83 64,97 Z" fill="url(#person-grad)" stroke="#02244d" stroke-width="3" stroke-linejoin="round" />
+
+        <!-- Center Person -->
+        <circle cx="0" cy="54" r="14.5" fill="url(#person-grad)" stroke="#02244d" stroke-width="3.5" />
+        <path d="M -26,97 C -26,78 26,78 26,97 Z" fill="url(#person-grad)" stroke="#02244d" stroke-width="3.5" stroke-linejoin="round" />
+      </g>
+
+      <!-- Horizon Curved Swoosh -->
+      <path d="M -165,118 Q 0,92 165,118 Q 0,99 -165,118 Z" fill="#ffffff" filter="url(#drop-shadow)" />
+    </g>
+  </g>
+</svg>
