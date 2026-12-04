@@ -91,35 +91,51 @@ key path as V2. The worker and migrator expose no HTTP port and do not need key 
 The root `Dockerfile` and default Compose configuration remain V2; see
 [the Docker reference](../APPSETTINGS.md#docker) to build both versions.
 
-To run V3 with the existing Compose services, use the included `compose.v3.yaml`.
-Copy `.env.migrator.example`, `.env.api.example`, `.env.ui.example`, and `.env.worker.example` to
-`.env.migrator`, `.env.api`, `.env.ui`, and `.env.worker` if needed, then replace the placeholders as described in
-[the Docker reference](../APPSETTINGS.md#docker). In `.env.migrator`, `.env.api`, and `.env.worker`, set `Datastore`
-and the selected connection string variable from the table above. For example,
-for PostgreSQL, replace `ConnectionStrings__Occupancy` with:
+The standalone `V3/compose.yaml` pulls the `latest` API, UI, worker, and
+migrator images from `carpdeus/occupancy-tracker-v3-{service}`. It assumes
+those images have been published and are accessible. From the repository root,
+copy the shared example and replace its placeholders:
+
+```sh
+cp V3/.env.v3.example V3/.env.v3
+```
+
+Set `Datastore` and the selected connection string variable from the table
+above. For example, for PostgreSQL, replace the SQL Server settings with:
 
 ```dotenv
 Datastore=PostgreSQL
 ConnectionStrings__PostgreSQL='Host=<database-host>;Database=<database>;Username=<user>;Password=<secret>;SSL Mode=VerifyFull'
 ```
 
-Configure the selected email provider and its credentials in `.env.worker`;
-the API only needs the sender identity and invitation domain. The database must
-be reachable from all three containers, and the OIDC provider from the API.
-Compose supplies Memcached, not a database. The default SQL Server setup can
-continue using `ConnectionStrings__Occupancy` without setting `Datastore`.
+Configure the selected email provider and credentials, sender identity, and
+invitation domain. The database must be reachable from the migrator, API, and
+worker, and the OIDC provider from the API. Compose supplies Memcached, not a
+database. The default SQL Server setup can continue using
+`ConnectionStrings__Occupancy` without setting `Datastore`.
 
 ```sh
-docker compose -f compose.yaml -f compose.v3.yaml up --build -d
-docker compose -f compose.yaml -f compose.v3.yaml ps
-docker compose -f compose.yaml -f compose.v3.yaml logs migrator api worker ui
+docker compose -f V3/compose.yaml pull
+docker compose -f V3/compose.yaml up -d
+docker compose -f V3/compose.yaml ps
+docker compose -f V3/compose.yaml logs migrator api worker ui
 ```
 
 The UI is at `http://localhost:5195` and the API at `http://localhost:5236`.
-Use the same `-f` options for subsequent Compose commands. This replaces the
-V2 services in the current Compose project; it does not run both versions
-side by side. Keep the existing HTTPS/proxy, secret-management, and persistent
-key-volume requirements in the Docker reference.
+These host ports conflict with the default V2 Compose setup. Keep the existing
+HTTPS/proxy, secret-management, and persistent key-volume requirements in the
+[Docker reference](../APPSETTINGS.md#docker). After changing the env file,
+run `docker compose -f V3/compose.yaml up -d` to recreate affected containers.
+
+**Shared-secret warning:** The shared env file exposes every setting and secret
+to all four application containers, including the UI. For least privilege, use
+separate service env files or a deployment secret manager. To use separate
+files, replace each active `env_file` line in `V3/compose.yaml` with its
+commented alternative and create those files in `V3/`. The example labels each
+section with the files that need it; copy shared sections into every listed
+file. The migrator may use database credentials with different permissions, but
+all three database-using services must select the same datastore and database.
+Keep all actual env files untracked.
 
 The API and worker wait for successful migrator completion in Compose. Other
 deployments must start them only after migrations and seeding have completed.

@@ -262,11 +262,12 @@ docker compose ps
 docker compose logs api ui
 ```
 
-For V3, use `compose.v3.yaml` together with the base Compose file as described
-in [V3 container configuration](V3/README.md#containers). Configure
-`.env.migrator` from `.env.migrator.example` with the selected datastore and
-database connection. The V3 API and worker wait for successful migrator
-completion in Compose; non-Compose deployments must enforce that ordering too.
+For V3, use the standalone registry-based `V3/compose.yaml` as described in
+[V3 container configuration](V3/README.md#containers). Its shared env file
+exposes all its secrets to every application container; use separate files or
+a secret manager for least privilege. The V3 API and worker wait for successful
+migrator completion in Compose; non-Compose deployments must enforce that
+ordering too.
 
 The example files are for **local Development only** and contain placeholders,
 not working credentials. They disable application HTTPS redirects so the

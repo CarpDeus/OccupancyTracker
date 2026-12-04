@@ -1,0 +1,48 @@
+services:
+  migrator:
+    image: carpdeus/occupancy-tracker-v3-migrator:latest
+    env_file: .env.v3
+    # env_file: .env.migrator
+
+  api:
+    image: carpdeus/occupancy-tracker-v3-api:latest
+    env_file: .env.v3
+    # env_file: .env.api
+    ports:
+      - "127.0.0.1:5236:8080"
+    volumes:
+      - api-keys:/var/lib/occupancy/keys
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+      memcached:
+        condition: service_started
+    restart: unless-stopped
+
+  ui:
+    image: carpdeus/occupancy-tracker-v3-ui:latest
+    env_file: .env.v3
+    # env_file: .env.ui
+    ports:
+      - "127.0.0.1:5195:8080"
+    volumes:
+      - ui-keys:/var/lib/occupancy/keys
+    restart: unless-stopped
+
+  worker:
+    image: carpdeus/occupancy-tracker-v3-worker:latest
+    env_file: .env.v3
+    # env_file: .env.worker
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  memcached:
+    image: memcached:1.6-alpine
+    command: ["memcached", "-m", "64"]
+    restart: unless-stopped
+
+volumes:
+  api-keys:
+  ui-keys:
