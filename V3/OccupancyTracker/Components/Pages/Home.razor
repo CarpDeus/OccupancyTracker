@@ -1,15 +1,11 @@
 ﻿@page "/"
 
 <PageTitle>Occupancy Tracker</PageTitle>
-
-<div style="display: flex; gap: 2rem; align-items: flex-start;">
-    <!-- Left side: Image -->
-    <div style="flex: 0 0 auto;">
+<MudGrid>
+    <MudItem xs="3">
         <img src="occupancy-tracker-logo.svg" alt="Occupancy Tracker" class="home-logo" />
-    </div>
-
-    <!-- Right side: Content -->
-    <div style="flex: 1;">
+    </MudItem>
+    <MudItem xs="9">
         <MudText Typo="Typo.h3" GutterBottom="true">Occupancy Tracker!</MudText>
         <MudText Class="mb-8">
             Welcome to the Occupancy Tracker, an idea that happened during the COVID-19 lockdown when
@@ -33,5 +29,5 @@
         <MudText Typo="Typo.body2">
             Register for an account, create an organization that has locations, manage membership and security.
         </MudText>
-    </div>
-</div>
+    </MudItem>
+    </MudGrid>
