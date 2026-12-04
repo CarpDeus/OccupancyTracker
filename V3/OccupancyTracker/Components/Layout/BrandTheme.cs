@@ -12,8 +12,8 @@ public static class BrandTheme
             Secondary = "#0d5bb5",
             Info = "#007c9c",
             Success = "#147a35",
-            Warning = "#ffd026",
-            WarningContrastText = "#011e47",
+            Warning = "#8a6800",
+            WarningContrastText = "#ffffff",
             Error = "#c91414"
         },
         Typography = new Typography

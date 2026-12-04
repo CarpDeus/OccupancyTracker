@@ -1400,7 +1400,8 @@ public class AuthorizationTests
                     .And.Contain("--mud-palette-secondary: rgba(13,91,181,1)")
                     .And.Contain("--mud-palette-info: rgba(0,124,156,1)")
                     .And.Contain("--mud-palette-success: rgba(20,122,53,1)")
-                    .And.Contain("--mud-palette-warning: rgba(255,208,38,1)")
+                    .And.Contain("--mud-palette-warning: rgba(138,104,0,1)")
+                    .And.Contain("--mud-palette-warning-text: rgba(255,255,255,1)")
                     .And.Contain("--mud-palette-error: rgba(201,20,20,1)");
             }
             var home = await client.GetStringAsync("/");
