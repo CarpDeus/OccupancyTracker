@@ -85,8 +85,15 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.Services.AddAuthorization();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddEnyimMemcached(builder.Configuration.GetSection("enyimMemcached"));
-builder.Services.AddOccupancyDatastore();
+builder.Services.AddDbContextFactory<OccupancyContext>((services, options) =>
+{
+    var connectionString = services.GetRequiredService<IConfiguration>().GetConnectionString("Occupancy")
+        ?? throw new InvalidOperationException("Connection string 'Occupancy' not found.");
+    options.UseSqlServer(connectionString);
+}, ServiceLifetime.Transient);
 builder.Services.AddSingleton<ISqidsEncoderFactory, SqidsEncoderFactory>();
+builder.Services.AddSingleton<IRepositorySessionFactory, RepositorySessionFactory>();
+builder.Services.AddSingleton<IDatabaseMigrator, DatabaseMigrator>();
 builder.Services.AddSingleton<ICacheRepository, CacheRepository>();
 builder.Services.AddSingleton<IOccAuthorizationService, OccAuthorizationService>();
 builder.Services.AddScoped<RequestAuthorizationService>();
@@ -99,7 +106,10 @@ builder.Services.AddScoped<IAdminUtilsService, AdminUtilsService>();
 builder.Services.AddScoped<SsoService>();
 builder.Services.AddScoped<PublicContentService>();
 builder.Services.AddScoped<OrganizationListingService>();
+builder.Services.AddTransient<OccupancyDbInitializer>();
 builder.Services.AddSingleton<ISendGridFactory, SendGridFactory>();
+if (builder.Configuration.GetValue("DatabaseInitialization:Enabled", true))
+    builder.Services.AddHostedService<DatabaseInitializationService>();
 if (builder.Configuration.GetValue("BackgroundProcessors:Enabled", true))
 {
     builder.Services.AddHostedService<OccupancyLogProcessor>();

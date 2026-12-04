@@ -1,11 +1,4 @@
 services:
-  migrator:
-    build:
-      context: .
-      target: migrator
-    env_file: .env.migrator
-    restart: "no"
-
   api:
     build:
       context: .
@@ -16,10 +9,7 @@ services:
     volumes:
       - api-keys:/var/lib/occupancy/keys
     depends_on:
-      memcached:
-        condition: service_started
-      migrator:
-        condition: service_completed_successfully
+      - memcached
     restart: unless-stopped
 
   ui:
