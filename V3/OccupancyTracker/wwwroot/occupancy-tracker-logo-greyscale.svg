@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 340" width="420" height="340">
+  <defs>
+    <clipPath id="rounded-clip">
+      <rect x="0" y="0" width="420" height="340" rx="64" ry="64"/>
+    </clipPath>
+
+    <!-- Greyscale radial background -->
+    <radialGradient id="bg-grad" cx="50%" cy="48%" r="70%" fx="50%" fy="45%">
+      <stop offset="0%" stop-color="#454545"/>
+      <stop offset="55%" stop-color="#292929"/>
+      <stop offset="100%" stop-color="#141414"/>
+    </radialGradient>
+
+    <!-- Gauge arc segments (luminance-matched greyscale) -->
+    <linearGradient id="green-grad" x1="0%" y1="100%" x2="80%" y2="0%">
+      <stop offset="0%" stop-color="#757575"/>
+      <stop offset="100%" stop-color="#b8b8b8"/>
+    </linearGradient>
+
+    <linearGradient id="amber-grad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#c4c4c4"/>
+      <stop offset="50%" stop-color="#a8a8a8"/>
+      <stop offset="100%" stop-color="#8e8e8e"/>
+    </linearGradient>
+
+    <linearGradient id="red-grad" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#7a7a7a"/>
+      <stop offset="100%" stop-color="#484848"/>
+    </linearGradient>
+
+    <!-- Building facade gradients -->
+    <linearGradient id="bldg-light" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="58%" stop-color="#dcdcdc"/>
+      <stop offset="86%" stop-color="#8a8a8a" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#292929" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="bldg-mid" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e2e2e2"/>
+      <stop offset="58%" stop-color="#b5b5b5"/>
+      <stop offset="86%" stop-color="#6e6e6e" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#292929" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="bldg-side" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ececec"/>
+      <stop offset="60%" stop-color="#bdbdbd"/>
+      <stop offset="88%" stop-color="#727272" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#292929" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Needle gradient -->
+    <linearGradient id="needle-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d4d4d4"/>
+    </linearGradient>
+
+    <!-- Drop shadows -->
+    <filter id="soft-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#080808" flood-opacity="0.6"/>
+    </filter>
+
+    <filter id="needle-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="-2" dy="4" stdDeviation="3.5" flood-color="#080808" flood-opacity="0.7"/>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#rounded-clip)">
+    <!-- Background -->
+    <rect x="0" y="0" width="420" height="340" rx="64" ry="64" fill="url(#bg-grad)"/>
+
+    <!-- Gauge Arcs (Center: 210, 198, Radius: 148) -->
+    <g filter="url(#soft-shadow)" fill="none" stroke-width="28" stroke-linecap="round">
+      <!-- Left Segment (190 deg to 247 deg) -->
+      <path d="M 64.25 172.30 A 148 148 0 0 1 152.17 61.76" stroke="url(#green-grad)"/>
+      <!-- Right Segment (293 deg to 350 deg) -->
+      <path d="M 267.83 61.76 A 148 148 0 0 1 355.75 172.30" stroke="url(#red-grad)"/>
+      <!-- Middle Segment (247 deg to 293 deg) -->
+      <path d="M 152.17 61.76 A 148 148 0 0 1 267.83 61.76" stroke="url(#amber-grad)" stroke-linecap="butt"/>
+      <!-- Rounded transition caps -->
+      <circle cx="152.17" cy="61.76" r="14" fill="#c4c4c4" stroke="none"/>
+      <circle cx="267.83" cy="61.76" r="14" fill="#7a7a7a" stroke="none"/>
+    </g>
+
+    <!-- Gauge Tick Marks (Radius 102 to 114 around 210, 198) -->
+    <g stroke="#e0e0e0" stroke-width="3.5" stroke-linecap="round" opacity="0.9">
+      <!-- 205 deg -->
+      <line x1="117.56" y1="154.89" x2="106.68" y2="149.82"/>
+      <!-- 227.5 deg -->
+      <line x1="141.09" y1="122.80" x2="132.98" y2="113.95"/>
+      <!-- 250 deg -->
+      <line x1="175.11" y1="102.15" x2="171.01" y2="90.88"/>
+      <!-- 270 deg (Top Center) -->
+      <line x1="210" y1="96" x2="210" y2="84"/>
+      <!-- 335 deg -->
+      <line x1="302.44" y1="154.89" x2="313.32" y2="149.82"/>
+    </g>
+
+    <!-- Buildings Group -->
+    <g>
+      <!-- Left Building -->
+      <polygon points="84,185 126,170 126,282 84,282" fill="url(#bldg-side)"/>
+      <polygon points="126,170 137,176 137,282 126,282" fill="url(#bldg-mid)"/>
+      <!-- Left Building Window -->
+      <polygon points="97,199 113,193 113,212 97,218" fill="#2b2b2b"/>
+
+      <!-- Right Building -->
+      <polygon points="294,170 336,185 336,282 294,282" fill="url(#bldg-side)"/>
+      <polygon points="283,176 294,170 294,282 283,282" fill="url(#bldg-mid)"/>
+      <!-- Right Building Window -->
+      <polygon points="307,193 323,199 323,218 307,212" fill="#2b2b2b"/>
+
+      <!-- Center Main Building -->
+      <!-- Left Facade -->
+      <polygon points="145,134 210,111 210,280 145,280" fill="url(#bldg-light)"/>
+      <!-- Right Facade -->
+      <polygon points="210,111 275,134 275,280 210,280" fill="url(#bldg-mid)"/>
+
+      <!-- Left Facade Windows (2x2 Grid) -->
+      <g fill="#2b2b2b">
+        <!-- Top-Left -->
+        <polygon points="157,147 175,141 175,161 157,167"/>
+        <!-- Top-Right -->
+        <polygon points="181,139 199,133 199,153 181,159"/>
+        <!-- Bottom-Left -->
+        <polygon points="157,173 175,167 175,187 157,193"/>
+        <!-- Bottom-Right -->
+        <polygon points="181,165 199,159 199,179 181,185"/>
+      </g>
+
+      <!-- Right Facade Windows (2x2 Grid) -->
+      <g fill="#222222">
+        <!-- Top-Left -->
+        <polygon points="221,133 239,139 239,159 221,153"/>
+        <!-- Top-Right -->
+        <polygon points="245,141 263,147 263,167 245,161"/>
+        <!-- Bottom-Left -->
+        <polygon points="221,159 239,165 239,185 221,179"/>
+        <!-- Bottom-Right -->
+        <polygon points="245,167 263,173 263,193 245,187"/>
+      </g>
+    </g>
+
+    <!-- Gauge Needle (Pivot at 218, 166; Tip at 292, 46) -->
+    <g filter="url(#needle-shadow)">
+      <!-- Needle Pointer Body -->
+      <path d="M 211.5 162 L 290.5 45.2 A 1.8 1.8 0 0 1 293.5 47.0 L 224.5 170 Z"
+            fill="url(#needle-grad)" stroke="#1f1f1f" stroke-width="2" stroke-linejoin="round"/>
+      <!-- Pivot Outer Ring -->
+      <circle cx="218" cy="166" r="11.5" fill="url(#needle-grad)" stroke="#1f1f1f" stroke-width="2.5"/>
+      <!-- Pivot Inner Dot -->
+      <circle cx="218" cy="166" r="4.2" fill="#292929"/>
+    </g>
+
+    <!-- People Silhouettes Foreground -->
+    <g fill="#f2f2f2" stroke="#1f1f1f" stroke-width="3" stroke-linejoin="round">
+      <!-- Left Person -->
+      <circle cx="163" cy="240" r="11.5"/>
+      <path d="M 142 274 C 142 260, 184 260, 184 274 Z"/>
+
+      <!-- Right Person -->
+      <circle cx="257" cy="240" r="11.5"/>
+      <path d="M 236 274 C 236 260, 278 260, 278 274 Z"/>
+
+      <!-- Center Person (Larger, in front) -->
+      <circle cx="210" cy="227" r="15.5"/>
+      <path d="M 181 274 C 181 255, 239 255, 239 274 Z"/>
+    </g>
+
+    <!-- Curved Horizon Swoosh Beneath People -->
+    <path d="M 45 292 Q 210 264 375 292 Q 210 271 45 292 Z" fill="#ffffff" filter="url(#soft-shadow)"/>
+  </g>
+</svg>

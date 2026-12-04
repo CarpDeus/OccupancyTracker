@@ -85,9 +85,10 @@ endpoint from the UI server and waits, retrying automatically, if the API is
 unavailable. Replicas with database initialization disabled still require the
 initializing replica to finish first.
 
-The UI maps .NET static-asset endpoints and loads package asset manifests so
-MudBlazor CSS and JavaScript are available outside Development too. Deploy the
-complete `dotnet publish` output, including `wwwroot` and static-asset manifests.
+The UI maps .NET static-asset endpoints and serves additional files from
+`wwwroot`, while loading package asset manifests so MudBlazor CSS and JavaScript
+are available outside Development too. Deploy the complete `dotnet publish`
+output, including `wwwroot` and static-asset manifests.
 
 ### Authorization
 

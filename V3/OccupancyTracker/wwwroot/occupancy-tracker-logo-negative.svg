@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 340" width="420" height="340">
+  <defs>
+    <clipPath id="rounded-clip">
+      <rect x="0" y="0" width="420" height="340" rx="64" ry="64" />
+    </clipPath>
+
+    <!-- Negative (Inverted) Background Radial Gradient: Light/White center to Soft Cool Grey edges -->
+    <radialGradient id="bg-grad" cx="50%" cy="38%" r="65%" fx="50%" fy="38%">
+      <stop offset="0%" stop-color="#f7f9fc" />
+      <stop offset="55%" stop-color="#e9edf2" />
+      <stop offset="100%" stop-color="#d2d8e0" />
+    </radialGradient>
+
+    <!-- Negative Gauge Arc Segments (Inverted Greyscale) -->
+    <linearGradient id="seg-left" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a8a8a8" />
+      <stop offset="100%" stop-color="#6b6b6b" />
+    </linearGradient>
+
+    <linearGradient id="seg-mid" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4d4d4d" />
+      <stop offset="100%" stop-color="#636363" />
+    </linearGradient>
+
+    <linearGradient id="seg-right" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#787878" />
+      <stop offset="100%" stop-color="#b5b5b5" />
+    </linearGradient>
+
+    <!-- Negative Building Gradients: Dark Charcoal top fading to Medium-Light Grey base -->
+    <linearGradient id="bldg-main-left" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141414" />
+      <stop offset="68%" stop-color="#333333" />
+      <stop offset="100%" stop-color="#b8b8b8" />
+    </linearGradient>
+
+    <linearGradient id="bldg-main-right" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2e2e2e" />
+      <stop offset="68%" stop-color="#575757" />
+      <stop offset="100%" stop-color="#c9c9c9" />
+    </linearGradient>
+
+    <linearGradient id="bldg-side" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1c1c1c" />
+      <stop offset="65%" stop-color="#424242" />
+      <stop offset="100%" stop-color="#c2c2c2" />
+    </linearGradient>
+
+    <!-- Negative People & Horizon Gradients: Deep Charcoal/Black -->
+    <linearGradient id="person-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#121212" />
+      <stop offset="100%" stop-color="#383838" />
+    </linearGradient>
+
+    <!-- Negative Needle Gradient -->
+    <linearGradient id="needle-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141414" />
+      <stop offset="100%" stop-color="#3d3d3d" />
+    </linearGradient>
+
+    <!-- Soft Light Glow/Shadow Filter for Negative Contrast -->
+    <filter id="soft-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#ffffff" flood-opacity="0.85" />
+    </filter>
+  </defs>
+
+  <g clip-path="url(#rounded-clip)">
+    <!-- Background -->
+    <rect x="0" y="0" width="420" height="340" fill="url(#bg-grad)" />
+
+    <!-- Subtle inner border -->
+    <rect x="1" y="1" width="418" height="338" rx="63" ry="63" fill="none" stroke="#000000" stroke-opacity="0.12" stroke-width="2" />
+
+    <!-- Main Logo Group Centered in 420x340 -->
+    <g transform="translate(210, 198)">
+      <!-- Gauge Arc Segments (Radius = 128) -->
+      <g filter="url(#soft-shadow)">
+        <!-- Left Segment (Green -> Inverted Mid-Light Grey) -->
+        <path d="M -118.2 -49.1 A 128 128 0 0 1 -54.1 -116.0"
+              fill="none" stroke="url(#seg-left)" stroke-width="24" stroke-linecap="round" />
+
+        <!-- Middle Segment (Yellow/Orange -> Inverted Dark Charcoal) -->
+        <path d="M -41.5 -121.1 A 128 128 0 0 1 41.5 -121.1"
+              fill="none" stroke="url(#seg-mid)" stroke-width="24" stroke-linecap="round" />
+
+        <!-- Right Segment (Red -> Inverted Mid-Light Grey) -->
+        <path d="M 54.1 -116.0 A 128 128 0 0 1 118.2 -49.1"
+              fill="none" stroke="url(#seg-right)" stroke-width="24" stroke-linecap="round" />
+      </g>
+
+      <!-- Tick Marks inside Gauge (Dark Charcoal) -->
+      <g stroke="#222222" stroke-width="3" stroke-linecap="round" opacity="0.85">
+        <line x1="-88.0" y1="-36.5" x2="-78.8" y2="-32.6" />
+        <line x1="-67.2" y1="-67.2" x2="-60.1" y2="-60.1" />
+        <line x1="-36.5" y1="-88.0" x2="-32.6" y2="-78.8" />
+        <line x1="0" y1="-95.0" x2="0" y2="-85.0" />
+        <line x1="36.5" y1="-88.0" x2="32.6" y2="-78.8" />
+        <line x1="67.2" y1="-67.2" x2="60.1" y2="-60.1" />
+        <line x1="88.0" y1="-36.5" x2="78.8" y2="-32.6" />
+      </g>
+
+      <!-- Left Side Building -->
+      <g>
+        <polygon points="-112,62 -112,-28 -74,-42 -74,62" fill="url(#bldg-side)" />
+        <polygon points="-74,62 -74,-42 -62,-36 -62,62" fill="#525252" />
+        <!-- Window (Light on Dark Building) -->
+        <polygon points="-100,-12 -84,-18 -84,-2 -100,4" fill="#e6eaf0" />
+      </g>
+
+      <!-- Right Side Building -->
+      <g>
+        <polygon points="112,62 112,-28 74,-42 74,62" fill="url(#bldg-side)" />
+        <polygon points="74,62 74,-42 62,-36 62,62" fill="#525252" />
+        <!-- Window (Light on Dark Building) -->
+        <polygon points="100,-12 84,-18 84,-2 100,4" fill="#e6eaf0" />
+      </g>
+
+      <!-- Center Main Building -->
+      <g filter="url(#soft-shadow)">
+        <!-- Left Facade -->
+        <polygon points="-54,60 -54,-66 0,-88 0,60" fill="url(#bldg-main-left)" />
+        <!-- Right Facade -->
+        <polygon points="0,60 0,-88 54,-66 54,60" fill="url(#bldg-main-right)" />
+
+        <!-- Left Windows (2x2 Grid - Light) -->
+        <polygon points="-42,-48 -26,-54 -26,-38 -42,-32" fill="#e6eaf0" />
+        <polygon points="-21,-56 -7,-62 -7,-46 -21,-40" fill="#e6eaf0" />
+        <polygon points="-42,-26 -26,-32 -26,-16 -42,-10" fill="#e6eaf0" />
+        <polygon points="-21,-34 -7,-40 -7,-24 -21,-18" fill="#e6eaf0" />
+
+        <!-- Right Windows (2x2 Grid - Light) -->
+        <polygon points="7,-62 21,-56 21,-40 7,-46" fill="#d9dfe8" />
+        <polygon points="26,-54 42,-48 42,-32 26,-38" fill="#d9dfe8" />
+        <polygon points="7,-40 21,-34 21,-18 7,-24" fill="#d9dfe8" />
+        <polygon points="26,-32 42,-26 42,-10 26,-16" fill="#d9dfe8" />
+      </g>
+
+      <!-- Gauge Needle (Pointing to High/Right Zone) -->
+      <g transform="translate(8, -32) rotate(33)" filter="url(#soft-shadow)">
+        <!-- Needle Pointer -->
+        <polygon points="-6,0 0,-122 6,0" fill="url(#needle-grad)" stroke="#f5f7fa" stroke-width="2.5" stroke-linejoin="round" />
+        <!-- Pivot Outer Ring -->
+        <circle cx="0" cy="0" r="11" fill="#1a1a1a" stroke="#f5f7fa" stroke-width="2.5" />
+        <!-- Pivot Inner Dot -->
+        <circle cx="0" cy="0" r="4.5" fill="#d8dee6" />
+      </g>
+
+      <!-- People Icons in Foreground (Dark Silhouettes with Light Outlines) -->
+      <g>
+        <!-- Left Person -->
+        <circle cx="-42" cy="24" r="11.5" fill="url(#person-grad)" stroke="#f0f3f7" stroke-width="2.5" />
+        <path d="M -61 55 C -61 42, -23 42, -23 55 Z" fill="url(#person-grad)" stroke="#f0f3f7" stroke-width="2.5" stroke-linejoin="round" />
+
+        <!-- Right Person -->
+        <circle cx="42" cy="24" r="11.5" fill="url(#person-grad)" stroke="#f0f3f7" stroke-width="2.5" />
+        <path d="M 23 55 C 23 42, 61 42, 61 55 Z" fill="url(#person-grad)" stroke="#f0f3f7" stroke-width="2.5" stroke-linejoin="round" />
+
+        <!-- Center Person (Larger, in front) -->
+        <circle cx="0" cy="14" r="15" fill="url(#person-grad)" stroke="#f0f3f7" stroke-width="3" />
+        <path d="M -26 54 C -26 37, 26 37, 26 54 Z" fill="url(#person-grad)" stroke="#f0f3f7" stroke-width="3" stroke-linejoin="round" />
+      </g>
+
+      <!-- Curved Horizon Line Beneath Building (Dark Charcoal) -->
+      <path d="M -148 76 Q 0 46 148 76 Q 0 53 -148 76 Z" fill="#1a1a1a" />
+    </g>
+  </g>
+</svg>
