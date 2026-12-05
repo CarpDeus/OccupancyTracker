@@ -18,33 +18,10 @@ namespace OccupancyTracker.Models.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("ProductVersion", "9.0.23")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
-
-            modelBuilder.Entity("OccupancyTracker.Models.SsoExchangeCode", b =>
-                {
-                    b.Property<string>("CodeHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)")
-                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
-
-                    b.Property<string>("Challenge")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.Property<DateTime>("ExpiresUtc")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ProtectedToken")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("CodeHash");
-                    b.ToTable("SsoExchangeCodes");
-                });
 
             modelBuilder.Entity("OccupancyTracker.Models.EmailProcessorHistory", b =>
                 {
@@ -298,6 +275,9 @@ namespace OccupancyTracker.Models.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("LocationGroupId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("LocationName")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -369,7 +349,35 @@ namespace OccupancyTracker.Models.Migrations
 
                     b.HasKey("LocationId");
 
+                    b.HasIndex("LocationGroupId", "OrganizationId");
+
                     b.ToTable("Locations");
+                });
+
+            modelBuilder.Entity("OccupancyTracker.Models.LocationGroup", b =>
+                {
+                    b.Property<Guid>("LocationGroupId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<long>("OrganizationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("LocationGroupId");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("ParentId", "OrganizationId");
+
+                    b.ToTable("LocationGroups");
                 });
 
             modelBuilder.Entity("OccupancyTracker.Models.MarkdownText", b =>
@@ -721,6 +729,30 @@ namespace OccupancyTracker.Models.Migrations
                     b.ToTable("OrganizationUserRoles");
                 });
 
+            modelBuilder.Entity("OccupancyTracker.Models.SsoExchangeCode", b =>
+                {
+                    b.Property<string>("CodeHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Challenge")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("ExpiresUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ProtectedToken")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CodeHash");
+
+                    b.ToTable("SsoExchangeCodes");
+                });
+
             modelBuilder.Entity("OccupancyTracker.Models.UserInformation", b =>
                 {
                     b.Property<long>("UserInformationId")
@@ -863,6 +895,30 @@ namespace OccupancyTracker.Models.Migrations
                     b.HasKey("UserSsoInformationId");
 
                     b.ToTable("UserSsoInformation");
+                });
+
+            modelBuilder.Entity("OccupancyTracker.Models.Location", b =>
+                {
+                    b.HasOne("OccupancyTracker.Models.LocationGroup", null)
+                        .WithMany()
+                        .HasForeignKey("LocationGroupId", "OrganizationId")
+                        .HasPrincipalKey("LocationGroupId", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("OccupancyTracker.Models.LocationGroup", b =>
+                {
+                    b.HasOne("OccupancyTracker.Models.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OccupancyTracker.Models.LocationGroup", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId", "OrganizationId")
+                        .HasPrincipalKey("LocationGroupId", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("OccupancyTracker.Models.OrganizationUser", b =>

@@ -99,9 +99,9 @@ public sealed class DatastoreConfigurationTests
     }
 
     [Test]
-    [TestCase("SqlServer", "20241229153831_InitialCreate", "20261127000000_AddSsoExchangeCodes")]
-    [TestCase("MariaDB", "InitialMariaDb", "InitialMariaDb")]
-    [TestCase("PostgreSQL", "InitialPostgreSql", "InitialPostgreSql")]
+    [TestCase("SqlServer", "20241229153831_InitialCreate", "AddLocationGroups")]
+    [TestCase("MariaDB", "InitialMariaDb", "AddLocationGroups")]
+    [TestCase("PostgreSQL", "InitialPostgreSql", "AddLocationGroups")]
     public void Migrations_SelectedProvider_HasIsolatedHistoryMatchingModel(string datastore, string first, string last)
     {
         // Arrange

@@ -275,6 +275,9 @@ namespace OccupancyTracker.Backend.Models.Migrations.PostgreSql
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("LocationGroupId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("LocationName")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -346,7 +349,35 @@ namespace OccupancyTracker.Backend.Models.Migrations.PostgreSql
 
                     b.HasKey("LocationId");
 
+                    b.HasIndex("LocationGroupId", "OrganizationId");
+
                     b.ToTable("Locations");
+                });
+
+            modelBuilder.Entity("OccupancyTracker.Models.LocationGroup", b =>
+                {
+                    b.Property<Guid>("LocationGroupId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<long>("OrganizationId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("LocationGroupId");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("ParentId", "OrganizationId");
+
+                    b.ToTable("LocationGroups");
                 });
 
             modelBuilder.Entity("OccupancyTracker.Models.MarkdownText", b =>
@@ -864,6 +895,30 @@ namespace OccupancyTracker.Backend.Models.Migrations.PostgreSql
                     b.HasKey("UserSsoInformationId");
 
                     b.ToTable("UserSsoInformation");
+                });
+
+            modelBuilder.Entity("OccupancyTracker.Models.Location", b =>
+                {
+                    b.HasOne("OccupancyTracker.Models.LocationGroup", null)
+                        .WithMany()
+                        .HasForeignKey("LocationGroupId", "OrganizationId")
+                        .HasPrincipalKey("LocationGroupId", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("OccupancyTracker.Models.LocationGroup", b =>
+                {
+                    b.HasOne("OccupancyTracker.Models.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OccupancyTracker.Models.LocationGroup", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId", "OrganizationId")
+                        .HasPrincipalKey("LocationGroupId", "OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("OccupancyTracker.Models.OrganizationUser", b =>

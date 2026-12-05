@@ -6,6 +6,7 @@ namespace OccupancyTracker.IRepository;
 public interface IRepositorySession : IDisposable, IAsyncDisposable
 {
     ICrudRepository<Location> Locations { get; }
+    ICrudRepository<LocationGroup> LocationGroups { get; }
     ICrudRepository<Organization> Organizations { get; }
     ICrudRepository<OrganizationInvitationCodes> OrganizationInvitationCodes { get; }
     ICrudRepository<Entrance> Entrances { get; }

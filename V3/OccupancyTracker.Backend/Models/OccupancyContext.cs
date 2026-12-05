@@ -10,6 +10,7 @@ namespace OccupancyTracker.Models
 
         //entities 
         public DbSet<Location> Locations { get; set; }
+        public DbSet<LocationGroup> LocationGroups { get; set; }
         public DbSet<Organization> Organizations { get; set; }
         public DbSet<OrganizationInvitationCodes> OrganizationInvitationCodes { get; set; }
         public DbSet<Entrance> Entrances { get; set; }
@@ -52,6 +53,16 @@ namespace OccupancyTracker.Models
             modelBuilder.Entity<OrganizationInvitationCodes>().Property(c => c.InvitationCode).UseCollation(collation);
             modelBuilder.Entity<UserInformation>().Property(c => c.UserInformationSqid).UseCollation(collation);
             modelBuilder.Entity<SsoExchangeCode>().Property(c => c.CodeHash).UseCollation(collation);
+
+            modelBuilder.Entity<LocationGroup>().HasAlternateKey(x => new { x.LocationGroupId, x.OrganizationId });
+            modelBuilder.Entity<LocationGroup>().HasOne<Organization>().WithMany()
+                .HasForeignKey(x => x.OrganizationId).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<LocationGroup>().HasOne<LocationGroup>().WithMany()
+                .HasForeignKey(x => new { x.ParentId, x.OrganizationId })
+                .HasPrincipalKey(x => new { x.LocationGroupId, x.OrganizationId }).OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<Location>().HasOne<LocationGroup>().WithMany()
+                .HasForeignKey(x => new { x.LocationGroupId, x.OrganizationId })
+                .HasPrincipalKey(x => new { x.LocationGroupId, x.OrganizationId }).OnDelete(DeleteBehavior.Restrict);
 
             if (Database.IsMySql())
                 modelBuilder.HasCharSet("utf8mb4");

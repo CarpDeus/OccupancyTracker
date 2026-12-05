@@ -26,6 +26,7 @@ public sealed class RepositorySessionFactory(IDbContextFactory<OccupancyContext>
 internal sealed class RepositorySession(OccupancyContext context) : IRepositorySession
 {
     public ICrudRepository<Location> Locations { get; } = new CrudRepository<Location>(context);
+    public ICrudRepository<LocationGroup> LocationGroups { get; } = new CrudRepository<LocationGroup>(context);
     public ICrudRepository<Organization> Organizations { get; } = new CrudRepository<Organization>(context);
     public ICrudRepository<OrganizationInvitationCodes> OrganizationInvitationCodes { get; } = new CrudRepository<OrganizationInvitationCodes>(context);
     public ICrudRepository<Entrance> Entrances { get; } = new CrudRepository<Entrance>(context);

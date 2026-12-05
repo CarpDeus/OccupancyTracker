@@ -11,6 +11,14 @@ public sealed class FacilityApiClient(HttpClient client, TokenProvider tokens)
     private static string Location(string org, string location) => $"{Locations(org)}/{Uri.EscapeDataString(location)}";
     private static string Entrances(string org, string location) => $"{Location(org, location)}/entrances";
     private static string Entrance(string org, string location, string entrance) => $"{Entrances(org, location)}/{Uri.EscapeDataString(entrance)}";
+    private static string Groups(string org) => $"api/organizations/{Uri.EscapeDataString(org)}/location-groups";
+
+    public Task<List<LocationGroup>> ListLocationGroupsAsync(string org, CancellationToken ct = default) =>
+        SendAsync<List<LocationGroup>>(HttpMethod.Get, Groups(org), null, ct);
+    public Task<LocationGroup> CreateLocationGroupAsync(string org, string name, Guid? parentId, CancellationToken ct = default) =>
+        SendAsync<LocationGroup>(HttpMethod.Post, Groups(org), new CreateLocationGroup { Name = name, ParentId = parentId }, ct);
+    public Task<Location> AssignLocationGroupAsync(string org, string location, Guid? groupId, CancellationToken ct = default) =>
+        SendAsync<Location>(HttpMethod.Put, $"{Location(org, location)}/group", new AssignLocationGroup { LocationGroupId = groupId }, ct);
 
     public Task<List<Location>> ListLocationsAsync(string org, CancellationToken ct = default) =>
         SendAsync<List<Location>>(HttpMethod.Get, Locations(org), null, ct);
