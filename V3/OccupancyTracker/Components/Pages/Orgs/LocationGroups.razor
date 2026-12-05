@@ -27,9 +27,16 @@
 
 <MudText Typo="Typo.h6" Class="mt-4">Assign a location</MudText>
 <MudSelect T="string" Value="@locationSqid" ValueChanged="LocationSelected" Label="Location">
-    @foreach (var location in locations.Where(x => !string.IsNullOrEmpty(x.LocationSqid)))
+    @{
+        var choices = locations.Where(x => !string.IsNullOrEmpty(x.LocationSqid));
+        var choicesByName = choices.ToLookup(x => x.LocationName);
+    }
+    @foreach (var location in choices)
     {
-        <MudSelectItem T="string" Value="@location.LocationSqid">@location.LocationName</MudSelectItem>
+        var label = choicesByName[location.LocationName].Count() > 1
+            ? $"{location.LocationName} — {location.LocationAddress.AddressLine1} ({location.LocationSqid})"
+            : location.LocationName;
+        <MudSelectItem T="string" Value="@location.LocationSqid">@label</MudSelectItem>
     }
 </MudSelect>
 <MudSelect T="Guid?" @bind-Value="groupId" Label="Group">
