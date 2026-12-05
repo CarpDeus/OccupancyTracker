@@ -84,19 +84,33 @@ public sealed class FacilityOperations(
             return new(OrganizationAccess.Success, group);
         });
 
-    public Task<FacilityResult<Location>> AssignLocationGroupAsync(string orgSqid, string locationSqid, AssignLocationGroup edit) =>
-        ExecuteAsync<Location>(orgSqid, locationSqid, async scope =>
+    public async Task<FacilityResult<Location>> AssignLocationGroupAsync(string orgSqid, string locationSqid, AssignLocationGroup edit)
+    {
+        const int maxAttempts = 3;
+        for (var attempt = 1; ; attempt++)
         {
-            if (!IsOrganizationAdmin(scope) || scope.Org.CurrentStatus != 0) return new(OrganizationAccess.Forbidden);
-            if (edit.LocationGroupId.HasValue && !await scope.Db.LocationGroups.AnyAsync(
-                x => x.OrganizationId == scope.Org.OrganizationId && x.LocationGroupId == edit.LocationGroupId))
-                return new(OrganizationAccess.Invalid);
-            scope.Location!.LocationGroupId = edit.LocationGroupId;
-            scope.Location.ModifiedBy = scope.Actor.UserInformationSqid;
-            scope.Location.ModifiedDate = DateTime.Now;
-            await scope.Db.SaveChangesAsync();
-            return new(OrganizationAccess.Success, scope.Location);
-        });
+            try
+            {
+                return await ExecuteAsync<Location>(orgSqid, locationSqid, async scope =>
+                {
+                    if (!IsOrganizationAdmin(scope) || scope.Org.CurrentStatus != 0) return new(OrganizationAccess.Forbidden);
+                    if (edit.LocationGroupId.HasValue && !await scope.Db.LocationGroups.AnyAsync(
+                        x => x.OrganizationId == scope.Org.OrganizationId && x.LocationGroupId == edit.LocationGroupId))
+                        return new(OrganizationAccess.Invalid);
+                    scope.Location!.LocationGroupId = edit.LocationGroupId;
+                    scope.Location.ModifiedBy = scope.Actor.UserInformationSqid;
+                    scope.Location.ModifiedDate = DateTime.Now;
+                    await scope.Db.SaveChangesAsync();
+                    return new(OrganizationAccess.Success, scope.Location);
+                });
+            }
+            catch (Exception ex) when (contexts.IsConcurrencyConflict(ex))
+            {
+                if (attempt == maxAttempts) return new(OrganizationAccess.Conflict);
+                await Task.Delay(TimeSpan.FromMilliseconds(100 * attempt));
+            }
+        }
+    }
 
     public Task<FacilityResult<bool>> CanManageLocationAsync(string orgSqid, string locationSqid) =>
         ExecuteAsync<bool>(orgSqid, locationSqid, scope =>
