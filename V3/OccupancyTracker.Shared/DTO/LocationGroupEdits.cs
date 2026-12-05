@@ -8,5 +8,6 @@ public sealed class CreateLocationGroup
 
 public sealed class AssignLocationGroup
 {
+    [System.Text.Json.Serialization.JsonRequired]
     public Guid? LocationGroupId { get; set; }
 }
