@@ -96,7 +96,8 @@
             parent = ancestor.ParentId;
         }
         names.Reverse();
-        return string.Join(" / ", names);
+        var path = string.Join(" / ", names);
+        return $"{path} ({group.LocationGroupId})";
     }
 
     private string LocationPath(Location location)
