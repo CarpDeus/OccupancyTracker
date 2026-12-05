@@ -140,7 +140,7 @@
         try
         {
             var updated = await FacilityApi.AssignLocationGroupAsync(OrgSqid, locationSqid, groupId);
-            var index = locations.FindIndex(x => x.LocationSqid == locationSqid);
+            var index = locations.FindIndex(x => x.LocationSqid == updated.LocationSqid);
             if (index >= 0) locations[index] = updated;
             Snackbar.Add("Location group updated.", Severity.Success);
         }
