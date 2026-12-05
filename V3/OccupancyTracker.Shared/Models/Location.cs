@@ -131,6 +131,8 @@ namespace OccupancyTracker.Models
         /// </summary>
         public long OrganizationId { get; set; } 
 
+        public Guid? LocationGroupId { get; set; }
+
         /// <summary>
         /// The number of entrances associated with the location
         /// </summary>

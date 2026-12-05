@@ -260,6 +260,13 @@ app.MapPost("/api/me/invitations/redeem", async (RedeemOrganizationInvitation in
     await ExecuteFacilityAsync(() => operations.RedeemAsync(invitation))).RequireAuthorization();
 
 var locations = app.MapGroup("/api/organizations/{orgSqid}/locations").RequireAuthorization();
+var locationGroups = app.MapGroup("/api/organizations/{orgSqid}/location-groups").RequireAuthorization();
+locationGroups.MapGet("/", async (string orgSqid, FacilityOperations facilities) =>
+    await ExecuteFacilityAsync(() => facilities.ListLocationGroupsAsync(orgSqid)));
+locationGroups.MapPost("/", async (string orgSqid, CreateLocationGroup edit, FacilityOperations facilities) =>
+    await ExecuteFacilityAsync(() => facilities.CreateLocationGroupAsync(orgSqid, edit)));
+locations.MapPut("/{locationSqid}/group", async (string orgSqid, string locationSqid, AssignLocationGroup edit, FacilityOperations facilities) =>
+    await ExecuteFacilityAsync(() => facilities.AssignLocationGroupAsync(orgSqid, locationSqid, edit)));
 locations.MapGet("/", async (string orgSqid, FacilityOperations facilities) =>
     await ExecuteFacilityAsync(() => facilities.ListLocationsAsync(orgSqid)));
 locations.MapPost("/", async (string orgSqid, LocationEdit edit, FacilityOperations facilities) =>

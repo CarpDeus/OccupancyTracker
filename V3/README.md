@@ -1,5 +1,10 @@
 # V3 configuration
 
+Organization admins can create nested location groups in the **Location Groups**
+tab and assign or move locations between them. A location without a group belongs
+directly to the organization. Groups are organizational only; they do not grant
+or change access. The migrator must run before deploying the updated API or UI.
+
 `OccupancyTrackerV3.sln` supports SQL Server, MariaDB 10.11+, and PostgreSQL 14+.
 Configure the **migrator**, **API**, and **worker** hosts; the UI and service interfaces do not change.
 Services continue using `IRepositorySessionFactory`, `IRepositorySession`, and

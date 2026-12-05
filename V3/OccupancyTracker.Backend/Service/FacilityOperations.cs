@@ -57,6 +57,47 @@ public sealed class FacilityOperations(
             scope.Org.CurrentStatus == 0 && (scope.OrgRole == AuthorizationRecords.Roles.OrganizationAdmin.Name ||
                 scope.OrgRole == AuthorizationRecords.Roles.SuperAdmin.Name))));
 
+    public Task<FacilityResult<List<LocationGroup>>> ListLocationGroupsAsync(string orgSqid) =>
+        ExecuteAsync<List<LocationGroup>>(orgSqid, null, async scope =>
+        {
+            if (!IsOrganizationAdmin(scope)) return new(OrganizationAccess.Forbidden);
+            return new(OrganizationAccess.Success,
+                await scope.Db.LocationGroups.ListAsync(x => x.OrganizationId == scope.Org.OrganizationId));
+        });
+
+    public Task<FacilityResult<LocationGroup>> CreateLocationGroupAsync(string orgSqid, CreateLocationGroup edit) =>
+        ExecuteAsync<LocationGroup>(orgSqid, null, async scope =>
+        {
+            if (!IsOrganizationAdmin(scope) || scope.Org.CurrentStatus != 0) return new(OrganizationAccess.Forbidden);
+            var name = edit.Name?.Trim();
+            if (string.IsNullOrEmpty(name) || name.Length > 256) return new(OrganizationAccess.Invalid);
+            if (edit.ParentId.HasValue && !await scope.Db.LocationGroups.AnyAsync(
+                x => x.OrganizationId == scope.Org.OrganizationId && x.LocationGroupId == edit.ParentId))
+                return new(OrganizationAccess.Invalid);
+            var group = new LocationGroup
+            {
+                LocationGroupId = Guid.NewGuid(), OrganizationId = scope.Org.OrganizationId,
+                Name = name, ParentId = edit.ParentId
+            };
+            scope.Db.LocationGroups.Add(group);
+            await scope.Db.SaveChangesAsync();
+            return new(OrganizationAccess.Success, group);
+        });
+
+    public Task<FacilityResult<Location>> AssignLocationGroupAsync(string orgSqid, string locationSqid, AssignLocationGroup edit) =>
+        ExecuteAsync<Location>(orgSqid, locationSqid, async scope =>
+        {
+            if (!IsOrganizationAdmin(scope) || scope.Org.CurrentStatus != 0) return new(OrganizationAccess.Forbidden);
+            if (edit.LocationGroupId.HasValue && !await scope.Db.LocationGroups.AnyAsync(
+                x => x.OrganizationId == scope.Org.OrganizationId && x.LocationGroupId == edit.LocationGroupId))
+                return new(OrganizationAccess.Invalid);
+            scope.Location!.LocationGroupId = edit.LocationGroupId;
+            scope.Location.ModifiedBy = scope.Actor.UserInformationSqid;
+            scope.Location.ModifiedDate = DateTime.Now;
+            await scope.Db.SaveChangesAsync();
+            return new(OrganizationAccess.Success, scope.Location);
+        });
+
     public Task<FacilityResult<bool>> CanManageLocationAsync(string orgSqid, string locationSqid) =>
         ExecuteAsync<bool>(orgSqid, locationSqid, scope =>
             Task.FromResult(new FacilityResult<bool>(OrganizationAccess.Success, IsAdmin(scope.LocationRole))));
@@ -188,6 +229,9 @@ public sealed class FacilityOperations(
 
     private static bool IsAdmin(string role) => role == AuthorizationRecords.Roles.SuperAdmin.Name ||
         role == AuthorizationRecords.Roles.OrganizationAdmin.Name || role == AuthorizationRecords.Roles.LocationAdmin.Name;
+
+    private static bool IsOrganizationAdmin(Scope scope) => scope.OrgRole == AuthorizationRecords.Roles.SuperAdmin.Name ||
+        scope.OrgRole == AuthorizationRecords.Roles.OrganizationAdmin.Name;
 
     private static bool CanRead(int status, string role, bool organization = false) =>
         role == AuthorizationRecords.Roles.SuperAdmin.Name ||

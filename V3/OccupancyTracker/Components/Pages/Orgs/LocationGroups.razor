@@ -1,0 +1,145 @@
+@inject FacilityApiClient FacilityApi
+@inject MudBlazor.ISnackbar Snackbar
+
+<MudText Typo="Typo.h6">Location groups</MudText>
+<MudText Typo="Typo.body2">Locations without a group belong directly to the organization. Groups do not change access permissions.</MudText>
+
+@if (loaded)
+{
+<MudTextField T="string" @bind-Value="name" Label="Group name" MaxLength="256" />
+<MudSelect T="Guid?" @bind-Value="parentId" Label="Parent group">
+    <MudSelectItem T="Guid?" Value="@((Guid?)null)">Organization level</MudSelectItem>
+    @foreach (var group in OrderedGroups())
+    {
+        <MudSelectItem T="Guid?" Value="@((Guid?)group.LocationGroupId)">@GroupPath(group)</MudSelectItem>
+    }
+</MudSelect>
+<MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateGroup" Disabled="@busy">Create group</MudButton>
+
+@if (groups.Count > 0)
+{
+    <MudText Typo="Typo.h6" Class="mt-4">Groups</MudText>
+    @foreach (var group in OrderedGroups())
+    {
+        <MudText>@GroupPath(group)</MudText>
+    }
+}
+
+<MudText Typo="Typo.h6" Class="mt-4">Assign a location</MudText>
+<MudSelect T="string" Value="@locationSqid" ValueChanged="LocationSelected" Label="Location">
+    @foreach (var location in locations.Where(x => !string.IsNullOrEmpty(x.LocationSqid)))
+    {
+        <MudSelectItem T="string" Value="@location.LocationSqid">@location.LocationName</MudSelectItem>
+    }
+</MudSelect>
+<MudSelect T="Guid?" @bind-Value="groupId" Label="Group">
+    <MudSelectItem T="Guid?" Value="@((Guid?)null)">Organization level</MudSelectItem>
+    @foreach (var group in OrderedGroups())
+    {
+        <MudSelectItem T="Guid?" Value="@((Guid?)group.LocationGroupId)">@GroupPath(group)</MudSelectItem>
+    }
+</MudSelect>
+<MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Assign" Disabled="@(busy || string.IsNullOrEmpty(locationSqid))">Assign</MudButton>
+
+@foreach (var location in locations.OrderBy(x => x.LocationName))
+{
+    <MudText>@location.LocationName: @LocationPath(location)</MudText>
+}
+}
+
+@code {
+    [Parameter, EditorRequired] public string OrgSqid { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public List<Location> Locations { get; set; } = new();
+
+    private List<LocationGroup> groups = new();
+    private List<Location> locations = new();
+    private string name = string.Empty;
+    private string? locationSqid;
+    private Guid? parentId;
+    private Guid? groupId;
+    private bool busy;
+    private bool loaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        locations = Locations.ToList();
+        try
+        {
+            groups = await FacilityApi.ListLocationGroupsAsync(OrgSqid);
+            loaded = true;
+        }
+        catch (HttpRequestException ex)
+        {
+            Snackbar.Add($"Unable to load location groups: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private IEnumerable<LocationGroup> OrderedGroups() => groups.OrderBy(GroupPath);
+
+    private string GroupPath(LocationGroup group)
+    {
+        var names = new List<string> { group.Name };
+        var parent = group.ParentId;
+        var visited = new HashSet<Guid> { group.LocationGroupId };
+        while (parent.HasValue && visited.Add(parent.Value))
+        {
+            var ancestor = groups.FirstOrDefault(x => x.LocationGroupId == parent.Value);
+            if (ancestor == null) break;
+            names.Add(ancestor.Name);
+            parent = ancestor.ParentId;
+        }
+        names.Reverse();
+        return string.Join(" / ", names);
+    }
+
+    private string LocationPath(Location location)
+    {
+        var group = groups.FirstOrDefault(x => x.LocationGroupId == location.LocationGroupId);
+        return group == null ? "Organization level" : GroupPath(group);
+    }
+
+    private void LocationSelected(string value)
+    {
+        locationSqid = value;
+        groupId = locations.FirstOrDefault(x => x.LocationSqid == value)?.LocationGroupId;
+    }
+
+    private async Task CreateGroup()
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            Snackbar.Add("Group name is required.", Severity.Error);
+            return;
+        }
+        busy = true;
+        try
+        {
+            groups.Add(await FacilityApi.CreateLocationGroupAsync(OrgSqid, name, parentId));
+            name = string.Empty;
+            Snackbar.Add("Group created.", Severity.Success);
+        }
+        catch (HttpRequestException ex)
+        {
+            Snackbar.Add($"Unable to create group: {ex.Message}", Severity.Error);
+        }
+        finally { busy = false; }
+    }
+
+    private async Task Assign()
+    {
+        if (string.IsNullOrEmpty(locationSqid)) return;
+        busy = true;
+        try
+        {
+            var updated = await FacilityApi.AssignLocationGroupAsync(OrgSqid, locationSqid, groupId);
+            var index = locations.FindIndex(x => x.LocationSqid == locationSqid);
+            if (index >= 0) locations[index] = updated;
+            Snackbar.Add("Location group updated.", Severity.Success);
+        }
+        catch (HttpRequestException ex)
+        {
+            Snackbar.Add($"Unable to assign location: {ex.Message}", Severity.Error);
+        }
+        finally { busy = false; }
+    }
+}

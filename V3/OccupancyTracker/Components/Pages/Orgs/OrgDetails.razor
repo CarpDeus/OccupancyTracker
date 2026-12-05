@@ -24,6 +24,12 @@
                 <MudText Typo="Typo.body2">No locations have been added to this organization</MudText>
             </div>
         </MudTabPanel>
+        @if (canManageGroups)
+        {
+            <MudTabPanel Text="Location Groups">
+                <LocationGroups OrgSqid="@orgSqid" Locations="@locations" />
+            </MudTabPanel>
+        }
         <MudTabPanel Text="Organization Details" ID="@("pn_Details")">
             <OrganizationForm organization="@organization" userInformation="@userInformation" readOnly="@readOnlyForm" userCanEdit="@userCanEdit" OnOrganizationChanged="OrganizationChanged" />
         </MudTabPanel>
@@ -85,6 +91,7 @@
     private List<OrganizationUserSummary> orgUsers = new();
     private List<OrganizationInvitationSummary> orgInvitedUsers = new();
     private bool canManageUsers;
+    private bool canManageGroups;
 
     private bool disableUserList = true;
     private bool disableInviteUserList = true;
@@ -121,6 +128,7 @@
             {
                 organization = await OrganizationApi.GetAsync(organizationSqid);
                 canManageUsers = await OrganizationUsersApi.CanManageAsync(organizationSqid);
+                canManageGroups = await FacilityApi.CanCreateLocationAsync(organizationSqid);
                 locationUri = $"/orgs/{orgSqid}/locations";
                 await GetLocations();
                 await GetUsers();
