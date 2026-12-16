@@ -3,6 +3,14 @@
 `Monolithic` and `V2` are static. Do not change either solution unless
 specifically instructed to do so.
 
+# V3 user interface
+
+Use Radzen Blazor components and framework styling for new and changed UI in
+the active V3 solution. Prefer Radzen's built-in components, layout, themes,
+and utilities over hand-coded HTML and CSS whenever they provide the required
+behavior. Preserve accessibility, responsive behavior, and existing functionality;
+use custom markup or styles only where Radzen does not meet the need.
+
 # Unit test generation
 
 When asked to create or update unit tests:
