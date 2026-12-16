@@ -1,5 +1,5 @@
 using System.Security;
-using FluentAssertions;
+using AwesomeAssertions;
 using Moq;
 using NUnit.Framework;
 using System.Security.Claims;

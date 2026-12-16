@@ -1,5 +1,5 @@
 using OccupancyTracker.IRepository;
-using FluentAssertions;
+using AwesomeAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Moq;
