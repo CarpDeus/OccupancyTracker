@@ -1,3 +1,7 @@
+:root {
+    --rz-header-background-color: #011e47;
+}
+
 .btn-primary {
     text-transform: uppercase;
     --bs-btn-bg: var(--mud-palette-primary) !important;
@@ -48,6 +52,7 @@
 .brand-profile {
     max-width: 25%;
     overflow: hidden;
+    color: inherit;
 }
 
 .tracker-brand {
@@ -62,6 +67,20 @@
     width: min(100%, 420px);
     height: auto;
     margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+    .rz-layout.app-shell:has(> .rz-sidebar-start):has(> .rz-header) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "rz-header" "rz-body";
+    }
+
+    .app-shell > .rz-sidebar {
+        grid-area: rz-body;
+        justify-self: start;
+        max-width: 100%;
+        z-index: 3;
+    }
 }
 
 @media (max-width: 600px) {

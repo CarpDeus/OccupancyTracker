@@ -1362,6 +1362,46 @@ public class AuthorizationTests
     }
 
     [Test]
+    [TestCase("Development")]
+    [TestCase("Production")]
+    public async Task Ui_StaticAssets_ServesRadzenStylesAndScripts(string environment)
+    {
+        // Arrange
+        var oldApi = Environment.GetEnvironmentVariable("Api__BaseAddress");
+        var oldKeys = Environment.GetEnvironmentVariable("DataProtection__KeyPath");
+        try
+        {
+            Environment.SetEnvironmentVariable("Api__BaseAddress", "https://api.example/");
+            Environment.SetEnvironmentVariable("DataProtection__KeyPath", Path.Combine(Path.GetTempPath(), "occupancy-test-ui-keys"));
+            using var app = new WebApplicationFactory<OccupancyTracker.Program>().WithWebHostBuilder(builder =>
+            {
+                builder.UseEnvironment(environment);
+                builder.ConfigureServices(services =>
+                    services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider()));
+            });
+            using var client = app.CreateClient(new WebApplicationFactoryClientOptions
+            {
+                BaseAddress = new Uri("https://ui.example"), AllowAutoRedirect = false
+            });
+
+            // Act
+            using var css = await client.GetAsync("/_content/Radzen.Blazor/css/material-base.css");
+            using var script = await client.GetAsync("/_content/Radzen.Blazor/Radzen.Blazor.min.js");
+
+            // Assert
+            css.StatusCode.Should().Be(HttpStatusCode.OK);
+            (await css.Content.ReadAsStringAsync()).Should().Contain(".rz-layout");
+            script.StatusCode.Should().Be(HttpStatusCode.OK);
+            (await script.Content.ReadAsStringAsync()).Should().NotBeEmpty();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("Api__BaseAddress", oldApi);
+            Environment.SetEnvironmentVariable("DataProtection__KeyPath", oldKeys);
+        }
+    }
+
+    [Test]
     public async Task Ui_MainAndTrackerPages_RenderMudThemeVariables()
     {
         var oldApi = Environment.GetEnvironmentVariable("Api__BaseAddress");
@@ -1408,6 +1448,10 @@ public class AuthorizationTests
             }
             var home = await client.GetStringAsync("/");
             home.Should().Contain("class=\"home-logo\"");
+            home.Should().Contain("rz-layout")
+                .And.Contain("rz-sidebar")
+                .And.Contain("_content/Radzen.Blazor/css/material-base.css")
+                .And.Contain("_content/Radzen.Blazor/Radzen.Blazor.min.js");
             using var logo = await client.GetAsync("/occupancy-tracker-logo-tight.svg");
             logo.StatusCode.Should().Be(HttpStatusCode.OK);
             logo.Content.Headers.ContentType!.MediaType.Should().Be("image/svg+xml");

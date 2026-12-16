@@ -16,6 +16,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.WebUtilities;
 using System.Net.Http.Json;
+using Radzen;
 
 namespace OccupancyTracker
 {
@@ -32,6 +33,7 @@ namespace OccupancyTracker
 
             builder.Services.AddMudServices();
             builder.Services.AddMudMarkdownServices();
+            builder.Services.AddRadzenComponents();
 
             builder.Services.AddScoped<TokenProvider>();
             builder.Services.AddHttpContextAccessor();
