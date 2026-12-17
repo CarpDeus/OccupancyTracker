@@ -1,5 +1,7 @@
 # V3 configuration
 
+The active V3 UI uses Radzen Blazor for its components, forms, and theme.
+
 Organization admins can create nested location groups in the **Location Groups**
 tab and assign or move locations between them. A location without a group belongs
 directly to the organization. Groups are organizational only; they do not grant

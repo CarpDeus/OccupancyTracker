@@ -1,94 +1,61 @@
-﻿@implements IAsyncDisposable
+@implements IAsyncDisposable
 @using System.Net
 @using OccupancyTracker.Models
-@inject TrackerApiClient TrackerApi
-@inject MudBlazor.ISnackbar Snackbar
-@inject NavigationManager Navigation
 @using OccupancyTracker.DTO
+@inject TrackerApiClient TrackerApi
+@inject NotificationService Notifications
+@inject NavigationManager Navigation
 
-
-<MudContainer Style="overflow-y: scroll">
-    <MudDialog>
-        <TitleContent><MudText Typo="Typo.body2">@OrgName - @LocationName - @EntryName</MudText></TitleContent>
-        <DialogContent>
-            <MudGrid>
-                <MudItem xs="12">
-                    <MudChip T="string" Typo="Typo.body1" Color="@currentOccupancyColor">Current Occupancy: @(currentOccupancy)</MudChip>
-                    <MudChip T="string" Typo="Typo.body1" Color="Color.Info">Maximum Occupancy: @(maxOccupancy)</MudChip>
-                </MudItem>
-                <MudItem xs="12">
-                    <MudText Typo="Typo.h4">Entering <MudIcon Icon="@Icons.Material.Filled.TrendingUp" /></MudText>
-                </MudItem>
-                <MudItem xs="12">
-                    <MudButton Disabled="@entryButtonsDisabled" Variant="Variant.Filled" Color="Color.Dark" OnClick="@(() => IncrementCounter(1))"><MudText Color="Color.Inherit" Typo="Typo.h4">1</MudText></MudButton>
-                    <MudButton Disabled="@entryButtonsDisabled" Variant="Variant.Filled" Color="Color.Dark" OnClick="@(() => IncrementCounter(2))"><MudText Color="Color.Inherit" Typo="Typo.h4">2</MudText></MudButton>
-                    <MudButton Disabled="@entryButtonsDisabled" Variant="Variant.Filled" Color="Color.Dark" OnClick="@(() => IncrementCounter(3))"><MudText Color="Color.Inherit" Typo="Typo.h4">3</MudText></MudButton>
-                    <MudButton Disabled="@entryButtonsDisabled" Variant="Variant.Filled" Color="Color.Dark" OnClick="@(() => IncrementCounter(4))"><MudText Color="Color.Inherit" Typo="Typo.h4">4</MudText></MudButton>
-                    <MudButton Disabled="@entryButtonsDisabled" Variant="Variant.Filled" Color="Color.Dark" OnClick="@(() => IncrementCounter(5))"><MudText Color="Color.Inherit" Typo="Typo.h4">5</MudText></MudButton>
-                    <MudButton Disabled="@entryButtonsDisabled" Variant="Variant.Filled" Color="Color.Dark" OnClick="@(() => IncrementCounter(6))"><MudText Color="Color.Inherit" Typo="Typo.h4">6</MudText></MudButton>
-                    <MudButton Disabled="@entryButtonsDisabled" Variant="Variant.Filled" Color="Color.Dark" OnClick="@(() => IncrementCounter(7))"><MudText Color="Color.Inherit" Typo="Typo.h4">7</MudText></MudButton>
-                    <MudButton Disabled="@entryButtonsDisabled" Variant="Variant.Filled" Color="Color.Dark" OnClick="@(() => IncrementCounter(8))"><MudText Color="Color.Inherit" Typo="Typo.h4">8</MudText></MudButton>
-                    <MudButton Disabled="@entryButtonsDisabled" Variant="Variant.Filled" Color="Color.Dark" OnClick="@(() => IncrementCounter(9))"><MudText Color="Color.Inherit" Typo="Typo.h4">9</MudText></MudButton>
-                    <MudButton Disabled="@entryButtonsDisabled" Variant="Variant.Filled" Color="Color.Dark" OnClick="@(() => IncrementCounter(10))"><MudText Color="Color.Inherit" Typo="Typo.h4">10</MudText></MudButton>
-                </MudItem>
-                <MudItem xs="12">
-                    <MudText Typo="Typo.h4">Leaving <MudIcon Icon="@Icons.Material.Filled.TrendingDown" /></MudText>
-                </MudItem>
-                <MudItem xs="12">
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => IncrementCounter(-1))"><MudText Color="Color.Info" Typo="Typo.h4">1</MudText></MudButton>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => IncrementCounter(-2))"><MudText Color="Color.Info" Typo="Typo.h4">2</MudText></MudButton>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => IncrementCounter(-3))"><MudText Color="Color.Info" Typo="Typo.h4">3</MudText></MudButton>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => IncrementCounter(-4))"><MudText Color="Color.Info" Typo="Typo.h4">4</MudText></MudButton>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => IncrementCounter(-5))"><MudText Color="Color.Info" Typo="Typo.h4">5</MudText></MudButton>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => IncrementCounter(-6))"><MudText Color="Color.Info" Typo="Typo.h4">6</MudText></MudButton>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => IncrementCounter(-7))"><MudText Color="Color.Info" Typo="Typo.h4">7</MudText></MudButton>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => IncrementCounter(-8))"><MudText Color="Color.Info" Typo="Typo.h4">8</MudText></MudButton>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => IncrementCounter(-9))"><MudText Color="Color.Info" Typo="Typo.h4">9</MudText></MudButton>
-                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => IncrementCounter(-10))"><MudText Color="Color.Info" Typo="Typo.h4">10</MudText></MudButton>
-                </MudItem>
-                <MudItem xs="12">
-                    <MudForm @ref="form">
-                        <MudGrid>
-                            <MudItem xs="12">
-                                <MudNumericField  Label="Amount to change" @bind-Value="occupancyChange"  Min="0" Max="25" />
-                            </MudItem>
-                            <MudItem xs="12">
-                                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => IncrementCounter(occupancyChange))">Entering</MudButton>
-                                <MudButton Variant="Variant.Filled" Color="Color.Primary"  OnClick="@(() => IncrementCounter(occupancyChange*-1))">Exiting</MudButton>
-                            </MudItem>
-                        </MudGrid>
-                    </MudForm>
-                </MudItem>
-            </MudGrid>
-        </DialogContent>
-    </MudDialog>
-</MudContainer>
+<RadzenStack Orientation="Orientation.Vertical" Gap="1rem" Style="overflow-y: auto">
+    <RadzenText Text="@($"{OrgName} - {LocationName} - {EntryName}")" TextStyle="TextStyle.Body2" />
+    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+        <RadzenBadge BadgeStyle="@currentOccupancyStyle" Text="@($"Current Occupancy: {currentOccupancy}")" />
+        <RadzenBadge BadgeStyle="BadgeStyle.Info" Text="@($"Maximum Occupancy: {maxOccupancy}")" />
+    </RadzenStack>
+    <RadzenText Text="Entering" TextStyle="TextStyle.H4" />
+    <RadzenStack Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" Gap="0.5rem">
+        @foreach (var amount in Enumerable.Range(1, 10))
+        {
+            <RadzenButton Text="@amount.ToString()" Disabled="@entryButtonsDisabled" ButtonStyle="ButtonStyle.Dark"
+                          Style="font-size: 1.5rem; min-width: 3.5rem" Click="@(() => IncrementCounter(amount))" />
+        }
+    </RadzenStack>
+    <RadzenText Text="Leaving" TextStyle="TextStyle.H4" />
+    <RadzenStack Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" Gap="0.5rem">
+        @foreach (var amount in Enumerable.Range(1, 10))
+        {
+            <RadzenButton Text="@amount.ToString()" ButtonStyle="ButtonStyle.Primary"
+                          Style="font-size: 1.5rem; min-width: 3.5rem" Click="@(() => IncrementCounter(-amount))" />
+        }
+    </RadzenStack>
+    <RadzenStack Orientation="Orientation.Horizontal" Wrap="FlexWrap.Wrap" AlignItems="AlignItems.End" Gap="0.5rem">
+        <RadzenFormField Text="Amount to change">
+            <RadzenNumeric TValue="int" @bind-Value="occupancyChange" Min="0" Max="25" />
+        </RadzenFormField>
+        <RadzenButton Text="Entering" ButtonStyle="ButtonStyle.Primary" Click="@(() => IncrementCounter(occupancyChange))" />
+        <RadzenButton Text="Exiting" ButtonStyle="ButtonStyle.Primary" Click="@(() => IncrementCounter(-occupancyChange))" />
+    </RadzenStack>
+</RadzenStack>
 
 @code {
-    [CascadingParameter] IMudDialogInstance MudDialog { get; set; }
-    [Parameter] public EntranceCounterDto entranceCounter { get; set; } = new EntranceCounterDto();
-
-    [Parameter] public Organization organization { get; set; }
-    [Parameter] public Location location { get; set; }
-    [Parameter] public Entrance entrance { get; set; }
+    [Parameter] public EntranceCounterDto entranceCounter { get; set; } = new();
+    [Parameter] public Organization organization { get; set; } = default!;
+    [Parameter] public Location location { get; set; } = default!;
+    [Parameter] public Entrance entrance { get; set; } = default!;
     [Parameter] public string locationSqid { get; set; } = string.Empty;
 
-    private MudForm form;
-
-    private bool entryButtonsDisabled = false;
+    private bool entryButtonsDisabled;
     private string OrgName = string.Empty;
     private string LocationName = string.Empty;
     private string EntryName = string.Empty;
-    private int currentOccupancy = 0;
-    private int maxOccupancy = 0;
-    private int occupancyChange = 0;
-    private int OccupancyThresholdWarning = 0;
-    private Color currentOccupancyColor = Color.Success;
-
+    private int currentOccupancy;
+    private int maxOccupancy;
+    private int occupancyChange;
+    private int occupancyThresholdWarning;
+    private BadgeStyle currentOccupancyStyle = BadgeStyle.Success;
     private readonly CancellationTokenSource cancellation = new();
     private Task? polling;
     private bool counterNotFound;
-
 
     protected override async Task OnInitializedAsync()
     {
@@ -97,15 +64,15 @@
         EntryName = entrance.EntranceName;
         currentOccupancy = location.CurrentOccupancy;
         maxOccupancy = location.MaxOccupancy;
-        OccupancyThresholdWarning = location.OccupancyThresholdWarning;
+        occupancyThresholdWarning = location.OccupancyThresholdWarning;
         try
         {
             await RefreshAsync();
             if (!counterNotFound) polling = PollAsync();
         }
         catch (HttpRequestException ex) { HandleApiError(ex); }
-        //RunTimer();
     }
+
     private async Task IncrementCounter(int count)
     {
         try
@@ -113,7 +80,7 @@
             var counter = await TrackerApi.UpdateAsync(entranceCounter.EntranceCounterSqid, count, cancellation.Token);
             if (counter == null)
             {
-                Snackbar.Add("Entrance counter not found.", Severity.Error);
+                NotifyError("Entrance counter not found.");
                 return;
             }
             currentOccupancy = counter.CurrentOccupancy;
@@ -129,12 +96,12 @@
         {
             counterNotFound = true;
             entryButtonsDisabled = true;
-            Snackbar.Add("Entrance counter not found.", Severity.Error);
+            NotifyError("Entrance counter not found.");
             return;
         }
         currentOccupancy = counter.CurrentOccupancy;
         maxOccupancy = counter.MaxOccupancy;
-        OccupancyThresholdWarning = counter.OccupancyThresholdWarning;
+        occupancyThresholdWarning = counter.OccupancyThresholdWarning;
         IsThresholdExceeded();
     }
 
@@ -162,9 +129,9 @@
             return;
         }
         entryButtonsDisabled = true;
-        Snackbar.Add(ex.StatusCode == HttpStatusCode.Forbidden
+        NotifyError(ex.StatusCode == HttpStatusCode.Forbidden
             ? "You do not have access to this tracker."
-            : "Unable to contact the tracker service.", Severity.Error);
+            : "Unable to contact the tracker service.");
     }
 
     public async ValueTask DisposeAsync()
@@ -174,25 +141,23 @@
         cancellation.Dispose();
     }
 
-    private void CloseDialog()
+    private void NotifyError(string message)
     {
-        MudDialog.Close(DialogResult.Ok(true));
+        Notifications.Notify(new NotificationMessage
+        {
+            Severity = NotificationSeverity.Error,
+            Summary = "Error",
+            Detail = message
+        });
     }
 
     private void IsThresholdExceeded()
     {
-        entryButtonsDisabled = false;
-        if(currentOccupancy >= maxOccupancy) {currentOccupancyColor = Color.Error;
-            entryButtonsDisabled = true;
-        }
-        else if (currentOccupancy >= OccupancyThresholdWarning)
-        {
-            currentOccupancyColor = Color.Warning;
-        }
-        else
-        {
-            currentOccupancyColor = Color.Transparent;
-        }
+        entryButtonsDisabled = currentOccupancy >= maxOccupancy;
+        currentOccupancyStyle = entryButtonsDisabled
+            ? BadgeStyle.Danger
+            : currentOccupancy >= occupancyThresholdWarning
+                ? BadgeStyle.Warning
+                : BadgeStyle.Success;
     }
-
 }

@@ -2,12 +2,10 @@
 @using System.Diagnostics
 
 <PageTitle>Error</PageTitle>
-<MudText Typo="Typo.h1" Color="Color.Error">Error</MudText>
-<MudText Typo="Typo.h2" Color="Color.Error">An error occurred while processing your request.</MudText>
-<MudText Typo="Typo.body1" Color="Color.Primary">
-    An error occured and was logged. We apologize for the issue.
-</MudText>
-<MudLink Href="/" Typo="Typo.body2"> <MudIcon Icon="@Icons.Material.Filled.Home" /> Go Home</MudLink>
+<RadzenText TextStyle="TextStyle.H1" class="rz-color-danger">Error</RadzenText>
+<RadzenText TextStyle="TextStyle.H2" class="rz-color-danger">An error occurred while processing your request.</RadzenText>
+<RadzenText TextStyle="TextStyle.Body1">An error occurred and was logged. We apologize for the issue.</RadzenText>
+<RadzenLink Path="/" Text="Go Home" Icon="home" />
 
 @code{
     [CascadingParameter]

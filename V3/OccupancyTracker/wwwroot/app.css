@@ -1,16 +1,27 @@
+:root {
+    --rz-header-background-color: #011e47;
+    --rz-primary: #011e47;
+    --rz-secondary: #0d5bb5;
+    --rz-info: #007c9c;
+    --rz-success: #147a35;
+    --rz-warning: #8a6800;
+    --rz-danger: #c91414;
+    --rz-text-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
 .btn-primary {
     text-transform: uppercase;
-    --bs-btn-bg: var(--mud-palette-primary) !important;
-    --bs-btn-hover-bg: var(--mud-palette-primary-darken) !important;
+    --bs-btn-bg: var(--rz-primary) !important;
+    --bs-btn-hover-bg: var(--rz-primary-dark) !important;
 }
 
 .nav-pills {
-    --bs-nav-pills-link-active-bg: var(--mud-palette-primary) !important;
+    --bs-nav-pills-link-active-bg: var(--rz-primary) !important;
 }
 
 .nav {
-    --bs-nav-link-color: var(--mud-palette-primary) !important;
-    --bs-nav-link-hover-color: var(--mud-palette-primary-darken) !important;
+    --bs-nav-link-color: var(--rz-primary) !important;
+    --bs-nav-link-hover-color: var(--rz-primary-dark) !important;
 }
 
 .brand-header, .tracker-brand {
@@ -48,6 +59,7 @@
 .brand-profile {
     max-width: 25%;
     overflow: hidden;
+    color: inherit;
 }
 
 .tracker-brand {
@@ -62,6 +74,20 @@
     width: min(100%, 420px);
     height: auto;
     margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+    .rz-layout.app-shell:has(> .rz-sidebar-start):has(> .rz-header) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "rz-header" "rz-body";
+    }
+
+    .app-shell > .rz-sidebar {
+        grid-area: rz-body;
+        justify-self: start;
+        max-width: 100%;
+        z-index: 3;
+    }
 }
 
 @media (max-width: 600px) {

@@ -1,36 +1,21 @@
-﻿@page "/orgs/{orgSqid}/locations/{locationSqid}/entrances"
-
+@page "/orgs/{orgSqid}/locations/{locationSqid}/entrances"
 @inject OrganizationApiClient OrganizationApi
 @inject FacilityApiClient FacilityApi
-@inject MudBlazor.ISnackbar Snackbar
-@inject IDialogService DialogService
 @inject NavigationManager NavigatorService
-
 @attribute [Authorize]
 <PageTitle>@pageTitle</PageTitle>
-<MudText Typo="Typo.h6">@pageTitle</MudText>
-<MudDataGrid T="Entrance" Items="@entrances" SortMode="SortMode.Multiple" MultiSelection="false"
-             RowClick="@RowClicked"
-             Dense="true" Striped="true" Bordered="true" Hover="true" QuickFilter="@FilterFunc">
-    <ToolBarContent>
-        <MudText Typo="Typo.h4">Locations</MudText>
-        <MudSpacer />
-        <MudTextField  Margin="Margin.Dense" T="string" @bind-Value="_searchString" Placeholder="search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
-    </ToolBarContent>
+<h6>@pageTitle</h6>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem"><h4>Locations</h4><RadzenTextBox Placeholder="search" aria-label="Search" @bind-Value="_searchString" Immediate="true" /></div>
+<RadzenDataGrid TItem="Entrance" Data="@FilteredItems" AllowSorting="true" AllowMultiColumnSorting="true" AllowPaging="true" PageSize="10" Density="Density.Compact" RowClick="@RowClicked">
     <Columns>
-        <SelectColumn T="Location" />
-        <PropertyColumn Property="x => x.EntranceName" Title="Location Name" Sortable="true" />
-        <PropertyColumn Property="x => x.EntranceDescription" Title="Description" Sortable="true" />
-        <PropertyColumn Property="x => x.CurrentStatusDescription" Title="Current Status" Sortable="true"/>
-        <PropertyColumn Property="x => x.EntranceCounterInstanceSqid" Title="EntranceCounter" Sortable="true" />
+        <RadzenDataGridColumn TItem="Entrance" Property="EntranceName" Title="Location Name" />
+        <RadzenDataGridColumn TItem="Entrance" Property="EntranceDescription" Title="Description" />
+        <RadzenDataGridColumn TItem="Entrance" Property="CurrentStatusDescription" Title="Current Status" />
+        <RadzenDataGridColumn TItem="Entrance" Property="EntranceCounterInstanceSqid" Title="EntranceCounter" />
     </Columns>
-    <PagerContent>
-        <MudDataGridPager T="Organization" />
-    </PagerContent>
-</MudDataGrid>
-<MudDivider />
-<MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="LocationsNew">Add Location</MudButton>
-
+</RadzenDataGrid>
+<hr />
+<RadzenButton Text="Add Location" ButtonStyle="ButtonStyle.Success" Click="@LocationsNew" />
 
 @code {
     [CascadingParameter]
@@ -47,15 +32,16 @@
     internal string userInformationSqid = "";
     private Organization organization = new Organization();
     private Location location;
-    private List<Entrance> entrances;
+    private List<Entrance> entrances = new();
+    private IEnumerable<Entrance> FilteredItems => entrances.Where(FilterFunc);
 
 
-    private void RowClicked(DataGridRowClickEventArgs<Entrance> args)
+    private void RowClicked(DataGridRowMouseEventArgs<Entrance> args)
     {
-        if(args!= null && ! string.IsNullOrEmpty(args.Item.EntranceSqid))
+        if(args!= null && ! string.IsNullOrEmpty(args.Data.EntranceSqid))
         {
 
-            NavigatorService.NavigateTo($"/orgs/{orgSqid}/locations/{locationSqid}/entrances/{args.Item.EntranceSqid}");
+            NavigatorService.NavigateTo($"/orgs/{orgSqid}/locations/{locationSqid}/entrances/{args.Data.EntranceSqid}");
         }
     }
 

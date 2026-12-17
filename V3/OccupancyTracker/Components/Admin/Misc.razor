@@ -3,33 +3,33 @@
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject ProfileApiClient ProfileApi
 @inject AdminApiClient AdminApi
-@inject ISnackbar Snackbar
+@inject NotificationService Notifications
 
 <PageTitle>Administration utilities</PageTitle>
-<MudText Typo="Typo.h4">Administration utilities</MudText>
+<RadzenText TextStyle="TextStyle.H4">Administration utilities</RadzenText>
 
 <AuthorizeView>
     <Authorized>
         @if (error != null)
         {
-            <MudAlert Severity="Severity.Error">@error</MudAlert>
+            <RadzenAlert AlertStyle="AlertStyle.Danger">@error</RadzenAlert>
         }
         else if (!loaded)
         {
-            <MudProgressCircular Indeterminate="true" />
+            <RadzenProgressBarCircular ShowValue="false" Mode="ProgressBarMode.Indeterminate" />
         }
         else if (!isSuperAdmin)
         {
-            <MudAlert Severity="Severity.Error">Only super-admins can use these utilities.</MudAlert>
+            <RadzenAlert AlertStyle="AlertStyle.Danger">Only super-admins can use these utilities.</RadzenAlert>
         }
         else
         {
-            <MudText Typo="Typo.body2">Request a flush of the API's configured cache servers. The cache client cannot confirm that every server was flushed.</MudText>
-            <MudButton Variant="Variant.Filled" Color="Color.Warning" Disabled="@busy" OnClick="ClearCache">Request cache flush</MudButton>
+            <RadzenText TextStyle="TextStyle.Body2">Request a flush of the API's configured cache servers. The cache client cannot confirm that every server was flushed.</RadzenText>
+            <RadzenButton ButtonStyle="ButtonStyle.Warning" Disabled="@busy" Click="ClearCache" Text="Request cache flush" />
         }
     </Authorized>
     <NotAuthorized>
-        <MudAlert Severity="Severity.Error">Sign in to use these utilities.</MudAlert>
+        <RadzenAlert AlertStyle="AlertStyle.Danger">Sign in to use these utilities.</RadzenAlert>
     </NotAuthorized>
 </AuthorizeView>
 
@@ -67,15 +67,15 @@
         try
         {
             await AdminApi.RequestCacheFlushAsync();
-            Snackbar.Add("Cache flush requested. Server completion could not be verified.", Severity.Warning);
+            Notifications.Notify(NotificationSeverity.Warning, "Cache flush requested", "Server completion could not be verified.");
         }
         catch (HttpRequestException ex)
         {
-            Snackbar.Add($"Unable to request a cache flush: {ex.Message}", Severity.Error);
+            Notifications.Notify(NotificationSeverity.Error, "Error", $"Unable to request a cache flush: {ex.Message}");
         }
         catch (InvalidOperationException ex)
         {
-            Snackbar.Add(ex.Message, Severity.Error);
+            Notifications.Notify(NotificationSeverity.Error, "Error", ex.Message);
         }
         finally
         {

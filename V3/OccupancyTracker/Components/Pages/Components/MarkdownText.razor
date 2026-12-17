@@ -1,5 +1,12 @@
 ﻿@inject PublicContentApiClient PublicContentApi
-<MudMarkdown Value="@markdownText"></MudMarkdown>
+
+<RadzenRow JustifyContent="Radzen.JustifyContent.Center">
+    <RadzenColumn Size="12" SizeLG="10" SizeXL="8">
+        <RadzenCard Variant="Radzen.Variant.Outlined" class="rz-p-4 rz-p-md-6">
+            <RadzenMarkdown Text="@markdownText" />
+        </RadzenCard>
+    </RadzenColumn>
+</RadzenRow>
 
 @code {
     [Parameter] public required string PageName { get; set; }
@@ -13,7 +20,4 @@
             throw new InvalidOperationException("Only public page body content is available.");
         markdownText = await PublicContentApi.GetAsync(PageName);
     }
-
-
-
 }

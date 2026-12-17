@@ -1,25 +1,19 @@
-﻿@inject MudBlazor.ISnackbar Snackbar
+@inject Radzen.NotificationService Notifications
+@inject Radzen.DialogService Dialogs
 @inject OrganizationUserApiClient OrganizationUsersApi
 
-
-
-<MudDialog>
-    <TitleContent>
-        Organization User Invite
-    </TitleContent>
-    <DialogContent>
-        <MudText Typo="Typo.body2">Enter the email addresses of the users you would like to invite to this organization. Separate multiple email addresses with a comma, semi-colon or put on separate lines</MudText>
-        <MudTextField Label="EmailAddresses" @bind-Value="emailAddresses" Lines="3" />
-    </DialogContent>
-    <DialogActions>
-        <MudButton Disabled="@submitting" OnClick="Cancel">Cancel</MudButton>
-        <MudButton Disabled="@submitting" Color="Color.Primary" OnClick="Submit">Ok</MudButton>
-    </DialogActions>
-</MudDialog>
+<RadzenStack Gap="0.5rem">
+    <h3>Organization User Invite</h3>
+    <p>Enter the email addresses of the users you would like to invite to this organization. Separate multiple email addresses with a comma, semi-colon or put on separate lines</p>
+    <RadzenLabel Text="Email addresses" Component="emailAddresses" />
+    <RadzenTextArea Name="emailAddresses" @bind-Value="emailAddresses" Rows="3" Style="width: 100%" />
+    <div>
+        <RadzenButton Text="Cancel" Disabled="@submitting" Click="@Cancel" />
+        <RadzenButton Text="Ok" Disabled="@submitting" Click="@Submit" />
+    </div>
+</RadzenStack>
 
 @code {
-    [CascadingParameter]
-    private IMudDialogInstance MudDialog { get; set; }
     [Parameter]
     public Organization organization { get; set; }
     [Parameter]
@@ -33,7 +27,7 @@
         var emails = emailAddresses.Split(new[] { ',', ';', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (emails.Length == 0)
         {
-            Snackbar.Add("Enter at least one email address.", Severity.Error);
+            Notify("Enter at least one email address.", Radzen.NotificationSeverity.Error);
             return;
         }
         submitting = true;
@@ -47,13 +41,13 @@
                     if (!await OrganizationUsersApi.InviteAsync(organization.OrganizationSqid!, email))
                     {
                         failed.Add(email);
-                        Snackbar.Add($"Unable to invite {email}: the API did not accept the invitation.", Severity.Error);
+                        Notify($"Unable to invite {email}: the API did not accept the invitation.", Radzen.NotificationSeverity.Error);
                     }
                 }
                 catch (HttpRequestException ex)
                 {
                     failed.Add(email);
-                    Snackbar.Add($"Unable to invite {email}: {ex.Message}", Severity.Error);
+                    Notify($"Unable to invite {email}: {ex.Message}", Radzen.NotificationSeverity.Error);
                 }
             }
             if (failed.Count > 0)
@@ -61,8 +55,8 @@
                 emailAddresses = string.Join(", ", failed);
                 return;
             }
-            Snackbar.Add("Invitations queued.", Severity.Success);
-            MudDialog.Close(DialogResult.Ok(true));
+            Notify("Invitations queued.", Radzen.NotificationSeverity.Success);
+            Dialogs.Close(true);
         }
         finally
         {
@@ -71,5 +65,7 @@
     }
     
 
-    private void Cancel() => MudDialog.Cancel();
+    private void Cancel() => Dialogs.Close(false);
+
+    private void Notify(string message, Radzen.NotificationSeverity severity) => Notifications.Notify(severity, message);
 }

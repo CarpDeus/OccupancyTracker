@@ -1,46 +1,28 @@
-﻿@implements IAsyncDisposable
+@implements IAsyncDisposable
 @using OccupancyTracker.DTO
+@using OccupancyTracker.Models
 @inject FacilityApiClient FacilityApi
 @inject TrackerApiClient TrackerApi
-@inject MudBlazor.ISnackbar Snackbar
-@inject IDialogService DialogService
-
-@using OccupancyTracker.Models
-@inject NavigationManager Navigation
+@inject NotificationService Notifications
 @inject ILogger<LocationOccupancyStatus> Logger
-@using OccupancyTracker.DTO
 
-
-<MudContainer Style="overflow-y: scroll">
-    <MudGrid>
-        <MudItem xs="12">
-            <MudChip T="string" Typo="@typo" Size="@size"  Color="@currentOccupancyColor">@(currentOccupancyString)@(currentOccupancy)</MudChip>
-            <MudChip T="string" Typo="@typo" Size="@size" Color="Color.Info">@(maxOccupancyString)@(maxOccupancy)</MudChip>
-        </MudItem>
-    </MudGrid>
-</MudContainer>
-
-
+<RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" Style="overflow-y: auto">
+    <RadzenBadge BadgeStyle="@currentOccupancyStyle" Text="@($"{currentOccupancyString}{currentOccupancy}")" />
+    <RadzenBadge BadgeStyle="BadgeStyle.Info" Text="@($"{maxOccupancyString}{maxOccupancy}")" />
+</RadzenStack>
 
 @code {
-    [Parameter]
-    public string OrganizationSqid { get; set; }
-    [Parameter]
-    public string LocationSqid { get; set; }
-    [Parameter]
-    public string EntranceCounterSqid { get; set; }
-    [Parameter]
-    public bool small { get; set; }
-
-    private Typo typo = Typo.body1;
-    private Size size = Size.Medium;
+    [Parameter] public string OrganizationSqid { get; set; } = string.Empty;
+    [Parameter] public string LocationSqid { get; set; } = string.Empty;
+    [Parameter] public string EntranceCounterSqid { get; set; } = string.Empty;
+    [Parameter] public bool small { get; set; }
 
     private string currentOccupancyString = "Current Occupancy: ";
     private string maxOccupancyString = "Maximum Occupancy: ";
-    private int maxOccupancy = 0;
-    private int currentOccupancy = 0;
-    private int occupancyThresholdWarning = 0;
-    private Color currentOccupancyColor = Color.Success;
+    private int maxOccupancy;
+    private int currentOccupancy;
+    private int occupancyThresholdWarning;
+    private BadgeStyle currentOccupancyStyle = BadgeStyle.Success;
     private readonly CancellationTokenSource cancellation = new();
     private Task? polling;
 
@@ -73,14 +55,11 @@
         }
     }
 
-
     protected override async Task OnInitializedAsync()
     {
         await GetCurrentValues(LocationSqid, EntranceCounterSqid);
-        if(small)
+        if (small)
         {
-            typo = Typo.caption;
-            size = Size.Small;
             currentOccupancyString = string.Empty;
             maxOccupancyString = string.Empty;
         }
@@ -89,8 +68,7 @@
             IsThresholdExceeded();
             polling = PollAsync();
         }
-
-    }    
+    }
 
     private async Task PollAsync()
     {
@@ -108,37 +86,32 @@
         catch (HttpRequestException ex)
         {
             Logger.LogError(ex, "Unable to refresh occupancy for location {LocationSqid}", LocationSqid);
-            await InvokeAsync(() => Snackbar.Add("Unable to refresh occupancy.", Severity.Error));
+            await InvokeAsync(() => Notifications.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Error",
+                Detail = "Unable to refresh occupancy."
+            }));
         }
     }
 
-
     private void IsThresholdExceeded()
     {
-        if (currentOccupancy >= maxOccupancy)
-        {
-            currentOccupancyColor = Color.Error;
-        }
-        else if (currentOccupancy >= occupancyThresholdWarning)
-        {
-            currentOccupancyColor = Color.Warning;
-        }
-        else
-        {
-            currentOccupancyColor = Color.Transparent;
-        }
+        currentOccupancyStyle = currentOccupancy >= maxOccupancy
+            ? BadgeStyle.Danger
+            : currentOccupancy >= occupancyThresholdWarning
+                ? BadgeStyle.Warning
+                : BadgeStyle.Success;
         InvokeAsync(StateHasChanged);
     }
 
     public LocationOccupancyStats GetStats()
     {
         return new LocationOccupancyStats
-            {
-                CurrentOccupancy = currentOccupancy,
-                MaxOccupancy = maxOccupancy,
-                OccupancyThresholdWarning = occupancyThresholdWarning
-            };
+        {
+            CurrentOccupancy = currentOccupancy,
+            MaxOccupancy = maxOccupancy,
+            OccupancyThresholdWarning = occupancyThresholdWarning
+        };
     }
-
-
 }

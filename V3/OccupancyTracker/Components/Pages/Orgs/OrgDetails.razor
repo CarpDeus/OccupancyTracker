@@ -1,4 +1,4 @@
-﻿@page "/orgs/{orgSqid}"
+@page "/orgs/{orgSqid}"
 @attribute [Authorize]
 @using OccupancyTracker.DTO
 @inject OrganizationApiClient OrganizationApi
@@ -6,59 +6,39 @@
 @inject FacilityApiClient FacilityApi
 @inject OrganizationUserApiClient OrganizationUsersApi
 @inject NavigationManager NavigatorService
-@inject MudBlazor.ISnackbar Snackbar
-@inject IDialogService DialogService
+@inject NotificationService Notifications
+@inject DialogService DialogService
 
 <PageTitle>@pageTitle</PageTitle>
-<MudBreadcrumbs Items="_items"></MudBreadcrumbs>
+<nav aria-label="Breadcrumb"><a href="/orgs">Orgs</a></nav>
 <div hidden="@hidden">
-    <MudText Typo="Typo.h6">@pageTitle</MudText>
-    <MudTabs Elevation="1" Rounded="true" PanelClass="pa-6" @bind-ActivePanelIndex="activePanelIndex" >
-
-        <MudTabPanel Text="Location List" Disabled="disableLocationList" ID="@("pn_Locations")">
-            <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="LocationsNew" StartIcon="@Icons.Material.Filled.AddLocation">Add Location</MudButton>
-            <div hidden="@hideLocationList">
-                <LocationsList locations="@locations" orgSqid="@orgSqid" OnRefresh="ChildRefresh" userInformation="userInformation" />
-            </div>
-            <div hidden="@(!hideLocationList)">
-                <MudText Typo="Typo.body2">No locations have been added to this organization</MudText>
-            </div>
-        </MudTabPanel>
-        @if (canManageGroups)
-        {
-            <MudTabPanel Text="Location Groups">
-                <LocationGroups OrgSqid="@orgSqid" Locations="@locations" />
-            </MudTabPanel>
-        }
-        <MudTabPanel Text="Organization Details" ID="@("pn_Details")">
-            <OrganizationForm organization="@organization" userInformation="@userInformation" readOnly="@readOnlyForm" userCanEdit="@userCanEdit" OnOrganizationChanged="OrganizationChanged" />
-        </MudTabPanel>
-        <MudTabPanel Text="Organization Users" Disabled="@disableUserList">
-            <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="InviteUser" StartIcon="@Icons.Material.Filled.InsertInvitation">Invite User</MudButton>
-            <div hidden="@(hideUsersList)">
-                <OrganizationsUserList orgUsers="@orgUsers" organization="@organization" userInformation="@userInformation" OnRefresh="ChildRefresh" />
-            </div>
-            <div hidden="@(!hideUsersList)">
-                <MudText Typo="Typo.body2">No users belong to this  organization</MudText>
-            </div>
-
-        </MudTabPanel>
-
-        <MudTabPanel Text="Invited Users" Disabled="@disableInviteUserList">
-            <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="InviteUser" StartIcon="@Icons.Material.Filled.InsertInvitation">Invite User</MudButton>
-            <div hidden="@hideInvitedUsersList">
-                <OrganizationsInvitedUserList orgUsers="@orgInvitedUsers" orgSqid="@orgSqid" OnRefresh="ChildRefresh" />
-            </div>
-            <div hidden="@(!hideInvitedUsersList)">
-                <MudText Typo="Typo.body2">No users have been invited to this organization</MudText>
-            </div>
-
-        </MudTabPanel>
-    </MudTabs>
+    <h6>@pageTitle</h6>
+    <RadzenTabs @bind-SelectedIndex="activePanelIndex">
+        <Tabs>
+            <RadzenTabsItem Text="Location List" Disabled="@disableLocationList">
+                <RadzenButton Text="Add Location" Icon="add_location" ButtonStyle="ButtonStyle.Primary" Variant="Variant.Text" Click="@LocationsNew" />
+                <div hidden="@hideLocationList"><LocationsList locations="@locations" orgSqid="@orgSqid" OnRefresh="ChildRefresh" userInformation="userInformation" /></div>
+                <div hidden="@(!hideLocationList)"><p>No locations have been added to this organization</p></div>
+            </RadzenTabsItem>
+            @if (canManageGroups)
+            {
+                <RadzenTabsItem Text="Location Groups"><LocationGroups OrgSqid="@orgSqid" Locations="@locations" /></RadzenTabsItem>
+            }
+            <RadzenTabsItem Text="Organization Details"><OrganizationForm organization="@organization" userInformation="@userInformation" readOnly="@readOnlyForm" userCanEdit="@userCanEdit" OnOrganizationChanged="OrganizationChanged" /></RadzenTabsItem>
+            <RadzenTabsItem Text="Organization Users" Disabled="@disableUserList">
+                <RadzenButton Text="Invite User" Icon="mail" ButtonStyle="ButtonStyle.Primary" Variant="Variant.Text" Click="@InviteUser" />
+                <div hidden="@hideUsersList"><OrganizationsUserList orgUsers="@orgUsers" organization="@organization" userInformation="@userInformation" OnRefresh="ChildRefresh" /></div>
+                <div hidden="@(!hideUsersList)"><p>No users belong to this organization</p></div>
+            </RadzenTabsItem>
+            <RadzenTabsItem Text="Invited Users" Disabled="@disableInviteUserList">
+                <RadzenButton Text="Invite User" Icon="mail" ButtonStyle="ButtonStyle.Primary" Variant="Variant.Text" Click="@InviteUser" />
+                <div hidden="@hideInvitedUsersList"><OrganizationsInvitedUserList orgUsers="@orgInvitedUsers" orgSqid="@orgSqid" OnRefresh="ChildRefresh" /></div>
+                <div hidden="@(!hideInvitedUsersList)"><p>No users have been invited to this organization</p></div>
+            </RadzenTabsItem>
+        </Tabs>
+    </RadzenTabs>
 </div>
-<div hidden="@string.IsNullOrEmpty(errorMessage)">
-    <MudText Typo="Typo.h6" Color="Color.Error">@errorMessage</MudText>
-</div>
+<div hidden="@string.IsNullOrEmpty(errorMessage)"><p class="rz-color-danger">@errorMessage</p></div>
 
 @code {
     [CascadingParameter]
@@ -69,15 +49,10 @@
     [Parameter]
     public string orgSqid { get; set; }
 
-    private List<BreadcrumbItem> _items = new List<BreadcrumbItem>
-    {
-        new BreadcrumbItem("Orgs", href: "/orgs")
-    };
     public string locationUri = "";
     public string locationUriNew = "";
     public string organizationSqid = "";
     private Organization organization = new Organization();
-    private MudForm form;
     private bool readOnlyForm = true;
     private bool userCanEdit = false;
     private bool hidden = false;
@@ -112,7 +87,7 @@
 
                 hidden = true;
                 errorMessage = "You do not have permission to create another organization";
-                Snackbar.Add(errorMessage, Severity.Error);
+                Notifications.Notify(NotificationSeverity.Error, "Error", errorMessage);
             }
             organizationSqid = string.Empty;
             pageTitle = "Organization Details for New Organization";
@@ -141,7 +116,7 @@
             }
             catch (HttpRequestException ex)
             {
-                Snackbar.Add($"Unable to load the organization: {ex.Message}", Severity.Error);
+                Notifications.Notify(NotificationSeverity.Error, "Error", $"Unable to load the organization: {ex.Message}");
                 NavigatorService.NavigateTo("/Error");
                 return;
             }
@@ -164,14 +139,13 @@
 
     private async Task InviteUser()
     {
-        var parameters = new DialogParameters<OrganizationUserInviteForm>
+        var parameters = new Dictionary<string, object>
         {
-            { x => x.organization, organization},
-            { x => x.userInformation, userInformation }
+            [nameof(OrganizationUserInviteForm.organization)] = organization,
+            [nameof(OrganizationUserInviteForm.userInformation)] = userInformation!
         };
-        var options = new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true };
-        var dialog = await DialogService.ShowAsync<OrganizationUserInviteForm>("Invite User", parameters, options);
-        await dialog.Result;
+        await DialogService.OpenAsync<OrganizationUserInviteForm>("Invite User", parameters,
+            new DialogOptions { Width = "600px" });
         await GetUsers();
     }
 
@@ -215,7 +189,7 @@
         }
         catch (HttpRequestException ex)
         {
-            Snackbar.Add($"Unable to load organization users: {ex.Message}", Severity.Error);
+            Notifications.Notify(NotificationSeverity.Error, "Error", $"Unable to load organization users: {ex.Message}");
             NavigatorService.NavigateTo("/Error");
             return;
         }

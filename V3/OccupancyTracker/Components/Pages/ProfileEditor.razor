@@ -1,79 +1,80 @@
-﻿@page "/profile/edit"
+@page "/profile/edit"
 @page "/profile/edit/{sqid}"
 @attribute [Authorize]
 @using OccupancyTracker.Components.Pages.Components
 @using Microsoft.AspNetCore.WebUtilities
-@using System.ComponentModel.DataAnnotations
-@using FluentValidation
-@inject IAuthorizationService AuthorizationService
-@inject AuthenticationStateProvider GetAuthenticationStateAsync
 @inject NavigationManager NavManager
-@inject IDialogService DialogService
-@inject MudBlazor.ISnackbar Snackbar
+@inject Radzen.NotificationService Notifications
 @inject OrganizationUserApiClient OrganizationUsersApi
 @inject ProfileApiClient ProfileApi
 <PageTitle>Your Information</PageTitle>
 
-<MudForm @ref="@form"  Model="@editedUser" @bind-ReadOnly="@readOnly" >
-
-    <MudTextField  Margin="Margin.Dense" T="string" @bind-Value="editedUser.FirstName" Required="true" Label="First Name"  Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="editedUser.LastName" Required="true" RequiredError="Last Name is required" For="@(() => editedUser.LastName)" Label="Last Name" Variant="Variant.Filled" Immediate="true" @bind-ReadOnly="@readOnly"></MudTextField>
-    <br />
-    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="editedUser.ContactAddress.AddressLine1" Required="true" RequiredError="Address Line 1 is required" Label="Address Line 1" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField  Margin="Margin.Dense" T="string" @bind-Value="editedUser.ContactAddress.AddressLine2" Label="Address Line 2" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="editedUser.ContactAddress.City" Label="City" Required="true" RequiredError="City is required" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="editedUser.ContactAddress.State" Label="State" Variant="Variant.Filled" Required="true" RequiredError="State is required" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="editedUser.ContactAddress.PostalCode" Label="Zip Code" Variant="Variant.Filled" Required="true" RequiredError="Zip Code is required" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="editedUser.ContactAddress.Country" Label="Country" Variant="Variant.Filled" Required="true" RequiredError="Country is required" @bind-ReadOnly="@readOnly"></MudTextField>
-    <br />
-    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="editedUser.ContactPhoneNumber.CountryCode" Label="Country Code" Variant="Variant.Filled" Required="true" RequiredError="Country Code is required" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField Margin="Margin.Dense" T="string" @bind-Value="editedUser.ContactPhoneNumber.Number" Label="Phone Number" Variant="Variant.Filled"  Required="true" RequiredError="First Name is required"  @bind-ReadOnly="@readOnly"></MudTextField>
-
-<MudGrid>
-    <MudItem xs="3">
-        <MudPaper Class="d-flex align-center justify-center mud-width-full py-8" Elevation="0">
+<RadzenTemplateForm TItem="UserInformation" Data="@editedUser" Submit="@Save">
+    <RadzenStack Gap="0.5rem">
+        <RadzenLabel Text="First Name" Component="field0" />
+        <RadzenTextBox Name="field0" @bind-Value="editedUser.FirstName" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field0" Text="First Name is required" />
+        <RadzenLabel Text="Last Name" Component="field1" />
+        <RadzenTextBox Name="field1" @bind-Value="editedUser.LastName" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field1" Text="Last Name is required" />
+        <RadzenLengthValidator Component="field1" Min="2" Max="256" Text="Last Name must be between 2 and 256 characters." />
+        <RadzenLabel Text="Address Line 1" Component="field2" />
+        <RadzenTextBox Name="field2" @bind-Value="editedUser.ContactAddress.AddressLine1" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field2" Text="Address Line 1 is required" />
+        <RadzenLabel Text="Address Line 2" Component="field3" />
+        <RadzenTextBox Name="field3" @bind-Value="editedUser.ContactAddress.AddressLine2" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenLabel Text="City" Component="field4" />
+        <RadzenTextBox Name="field4" @bind-Value="editedUser.ContactAddress.City" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field4" Text="City is required" />
+        <RadzenLabel Text="State" Component="field5" />
+        <RadzenTextBox Name="field5" @bind-Value="editedUser.ContactAddress.State" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field5" Text="State is required" />
+        <RadzenLabel Text="Zip Code" Component="field6" />
+        <RadzenTextBox Name="field6" @bind-Value="editedUser.ContactAddress.PostalCode" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field6" Text="Zip Code is required" />
+        <RadzenLabel Text="Country" Component="field7" />
+        <RadzenTextBox Name="field7" @bind-Value="editedUser.ContactAddress.Country" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field7" Text="Country is required" />
+        <RadzenLabel Text="Country Code" Component="field8" />
+        <RadzenTextBox Name="field8" @bind-Value="editedUser.ContactPhoneNumber.CountryCode" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field8" Text="Country Code is required" />
+        <RadzenLabel Text="Phone Number" Component="field9" />
+        <RadzenTextBox Name="field9" @bind-Value="editedUser.ContactPhoneNumber.Number" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field9" Text="Phone Number is required" />
+        <div>
             @if (readOnly)
+            {
+                <RadzenButton Text="Edit" ButtonStyle="Radzen.ButtonStyle.Success" ButtonType="Radzen.ButtonType.Button" Click="@Edit" />
+            }
+            else
+            {
+                <RadzenButton Text="Save" ButtonStyle="Radzen.ButtonStyle.Success" ButtonType="Radzen.ButtonType.Submit" />
+                <RadzenButton Text="Discard Edit" ButtonStyle="Radzen.ButtonStyle.Warning" ButtonType="Radzen.ButtonType.Button" Click="@DiscardEdit" />
+            }
+            @if (canCreateOrganization)
+            {
+                @if (editedUser.HasCompletedRegistration)
                 {
-                    <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="@Edit">Edit</MudButton>
+                    <RadzenLink Path="/orgs/new" Text="Create an organization" />
                 }
-                else
-                {
-                    <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="@Save">Save</MudButton>
-                    <MudButton Variant="Variant.Filled" Color="Color.Warning" OnClick="@DiscardEdit">Discard Edit</MudButton>
-                }
-            </MudPaper>
-        </MudItem>
-
-        <MudItem xs="3">
-            <MudPaper Class="d-flex align-center justify-center mud-width-full py-8" Elevation="0">
-                @if (canCreateOrganization )
-                {
-                    @if (editedUser.HasCompletedRegistration)
-                    {
-                        <MudButton Variant="Variant.Filled" Color="Color.Success" Href="/orgs/new">Create an organzation</MudButton>
-                    }
-                }
-                else
-                {
-                    <MudLink Href="/orgs">View Your Organizations</MudLink>
-                }
-            </MudPaper>
-        </MudItem>
-        @if (editedUser.UserInformationSqid == userInformation?.UserInformationSqid && editedUser.HasCompletedRegistration)
-        {
-            <MudItem xs="6">
-                <MudPaper Class="d-flex align-center justify-center mud-width-full py-8" Elevation="0">
-                <MudForm>
-                    <div class="d-flex align-center justify-space-between">
-                        <MudTextField Margin="Margin.Dense" T="string" @bind-Value="invitationCode" Label="Invitation code" Variant="Variant.Filled" /><MudButton Variant="Variant.Filled" Color="@buttonColor" StartIcon="@Icons.Material.Filled.Redeem" Disabled="@(!redeemEnabled)" OnClick="@RedeemInvite">Redeem Invitation</MudButton>
-                    </div>
-                </MudForm>
-            </MudPaper>
-        </MudItem>
-        }
-    </MudGrid>
-</MudForm>
-
+            }
+            else
+            {
+                <RadzenLink Path="/orgs" Text="View Your Organizations" />
+            }
+        </div>
+    </RadzenStack>
+</RadzenTemplateForm>
+@if (editedUser.UserInformationSqid == userInformation?.UserInformationSqid && editedUser.HasCompletedRegistration)
+{
+    <RadzenStack Orientation="Radzen.Orientation.Horizontal" AlignItems="Radzen.AlignItems.End" Gap="0.5rem">
+        <div>
+            <RadzenLabel Text="Invitation code" Component="invitationCode" />
+            <RadzenTextBox Name="invitationCode" @bind-Value="invitationCode" />
+        </div>
+        <RadzenButton Text="Redeem Invitation" Icon="redeem" Disabled="@(!redeemEnabled)" Click="@RedeemInvite" />
+    </RadzenStack>
+}
 
 @code {
 
@@ -87,26 +88,17 @@
     [SupplyParameterFromQuery(Name = "returnUrl")]
     public string? ReturnUrl { get; set; }
 
-    private bool success;
-    private MudForm form;
     private UserInformation editedUser = new UserInformation();
     private bool readOnly = true;
-    private bool dirtyData = false;
-    private string saveButtonText = "SaveAsync";
     private bool canCreateOrganization = false;
-    Dictionary<string, string> profileOrgs = new Dictionary<string, string>();
 
-    private Color buttonColor = Color.Primary;
     private string invitationCode = "";
     private bool redeemEnabled = false;
-
-    UserInformationValidator userInformationValidator = new UserInformationValidator();
 
 
     private void SetButtonState(bool UserCompletedRegistration)
     {
         redeemEnabled = UserCompletedRegistration;
-        buttonColor = UserCompletedRegistration ? Color.Primary : Color.Transparent;
     }
 
     private Task Edit()
@@ -126,36 +118,35 @@
         }
         catch (HttpRequestException ex)
         {
-            Snackbar.Add($"Unable to reload the profile: {ex.Message}", MudBlazor.Severity.Error);
+            Notify($"Unable to reload the profile: {ex.Message}", Radzen.NotificationSeverity.Error);
         }
     }
 
     private async Task Save()
     {
-        await form.Validate();
-        if (form.IsValid)
+        if (readOnly)
+            return;
+
+        try
         {
-            try
+            var saved = editedUser.UserInformationSqid == userInformation.UserInformationSqid
+                ? await ProfileApi.SaveAsync(editedUser)
+                : await ProfileApi.SaveUserAsync(editedUser.UserInformationSqid, editedUser);
+            editedUser = saved;
+            if (saved.UserInformationSqid == userInformation.UserInformationSqid)
             {
-                var saved = editedUser.UserInformationSqid == userInformation.UserInformationSqid
-                    ? await ProfileApi.SaveAsync(editedUser)
-                    : await ProfileApi.SaveUserAsync(editedUser.UserInformationSqid, editedUser);
-                editedUser = saved;
-                if (saved.UserInformationSqid == userInformation.UserInformationSqid)
-                {
-                    saved.IsSuperAdmin = userInformation.IsSuperAdmin;
-                    userInformation = saved;
-                }
-                SetButtonState(userInformation.HasCompletedRegistration);
-                Snackbar.Add("User Information Saved", MudBlazor.Severity.Success);
-                readOnly = true;
-                if (saved.HasCompletedRegistration && LocalRedirect.IsSafe(ReturnUrl))
-                    NavManager.NavigateTo(ReturnUrl!);
+                saved.IsSuperAdmin = userInformation.IsSuperAdmin;
+                userInformation = saved;
             }
-            catch (HttpRequestException ex)
-            {
-                Snackbar.Add($"Unable to save the profile: {ex.Message}", MudBlazor.Severity.Error);
-            }
+            SetButtonState(userInformation.HasCompletedRegistration);
+            Notify("User Information Saved", Radzen.NotificationSeverity.Success);
+            readOnly = true;
+            if (saved.HasCompletedRegistration && LocalRedirect.IsSafe(ReturnUrl))
+                NavManager.NavigateTo(ReturnUrl!);
+        }
+        catch (HttpRequestException ex)
+        {
+            Notify($"Unable to save the profile: {ex.Message}", Radzen.NotificationSeverity.Error);
         }
         StateHasChanged();
     }
@@ -170,7 +161,7 @@
         {
             if (userInformation.UserInformationSqid != sqid && !userInformation.IsSuperAdmin)
             {
-                Snackbar.Add("You are not authorized to edit this profile", MudBlazor.Severity.Error);
+                Notify("You are not authorized to edit this profile", Radzen.NotificationSeverity.Error);
                 NavigationManager.NavigateTo("/profile/edit");
             }
             else
@@ -193,7 +184,7 @@
         }
         if (!userInformation.HasCompletedRegistration)
         {
-            Edit();
+            await Edit();
         }
         await base.OnInitializedAsync();
     }
@@ -201,41 +192,31 @@
 
 
 
-    private async void Submit()
-    {
-        await form.Validate();
-        if (form.IsValid)
-        {
-            await Save();
-        }
-        StateHasChanged();
-    }
-
-
     private async Task RedeemInvite()
     {
         if (!userInformation.HasCompletedRegistration)
         {
-            Snackbar.Add("You must complete your profile before you can redeem an invitation", MudBlazor.Severity.Error);
+            Notify("You must complete your profile before you can redeem an invitation", Radzen.NotificationSeverity.Error);
             return;
         }
         try{
             if(await OrganizationUsersApi.RedeemAsync(invitationCode))
             {
-                Snackbar.Add("Invitation Redeemed", MudBlazor.Severity.Success);
+                Notify("Invitation Redeemed", Radzen.NotificationSeverity.Success);
                 userInformation = await ProfileApi.GetAsync();
                 editedUser = userInformation;
                 canCreateOrganization = !userInformation.BelongsToOrganization || userInformation.IsSuperAdmin;
                 invitationCode = "";
             }
             else
-                Snackbar.Add("The invitation could not be redeemed.", MudBlazor.Severity.Error);
+                Notify("The invitation could not be redeemed.", Radzen.NotificationSeverity.Error);
             this.StateHasChanged();
         }
         catch (HttpRequestException e)
         {
-            Snackbar.Add($"Error redeeming invitation\r\n{e.Message}", MudBlazor.Severity.Error);
+            Notify($"Error redeeming invitation\r\n{e.Message}", Radzen.NotificationSeverity.Error);
         }
     }
 
+    private void Notify(string message, Radzen.NotificationSeverity severity) => Notifications.Notify(severity, message);
 }

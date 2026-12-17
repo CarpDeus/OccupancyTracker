@@ -1,22 +1,24 @@
-﻿
 @inject FacilityApiClient FacilityApi
-@inject MudBlazor.ISnackbar Snackbar
+@inject Radzen.NotificationService Notifications
+@inject Radzen.DialogService Dialogs
 
-<MudDialog>
-    <DialogContent>
-        <MudText Typo="Typo.h4">@($"{organization.OrganizationName}")</MudText>
-        <MudText Typo="Typo.h5">@($"{location.LocationName}")</MudText>
-        <MudForm @ref="form" Model="entrance" OnValidSubmit="Save">
-            <MudTextField  Margin="Margin.Dense" T="string" @bind-Value="entrance.EntranceName" Label="Entrance Name" Required="true" Variant="Variant.Filled" ></MudTextField>
-            <MudTextField  Margin="Margin.Dense" T="string" @bind-Value="entrance.EntranceDescription" Label="Entrance Description" Variant="Variant.Filled" ></MudTextField>
-            <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="@Save">@saveButtonText</MudButton>
-        </MudForm>
-    </DialogContent>
-</MudDialog>
-
+<h2>@organization.OrganizationName</h2>
+<h3>@location.LocationName</h3>
+<RadzenTemplateForm TItem="Entrance" Data="@entrance" Submit="@Save">
+    <RadzenStack Gap="0.5rem">
+        <RadzenLabel Text="Entrance Name" Component="entranceName" />
+        <RadzenTextBox Name="entranceName" @bind-Value="entrance.EntranceName" Style="width: 100%" />
+        <RadzenRequiredValidator Component="entranceName" Text="Entrance Name is required" />
+        <RadzenLabel Text="Entrance Description" Component="entranceDescription" />
+        <RadzenTextBox Name="entranceDescription" @bind-Value="entrance.EntranceDescription" Style="width: 100%" />
+        <div>
+            <RadzenButton Text="@saveButtonText" ButtonStyle="Radzen.ButtonStyle.Success" ButtonType="Radzen.ButtonType.Submit" />
+            <RadzenButton Text="Cancel" ButtonStyle="Radzen.ButtonStyle.Warning" ButtonType="Radzen.ButtonType.Button" Click="@Cancel" />
+        </div>
+    </RadzenStack>
+</RadzenTemplateForm>
 
 @code {
-    [CascadingParameter] IMudDialogInstance MudDialog { get; set; }
     [CascadingParameter] public Task<AuthenticationState> AuthenticationStateTask { get; set; }
 
     [Parameter] public EventCallback OnRefresh { get; set; }
@@ -28,55 +30,24 @@
     [Parameter] public  Entrance entrance { get; set; }
     [Parameter] public string saveButtonText { get; set; }
 
-    private MudForm form;
-
-    internal string userInformationSqid = "";
-
-    // protected override async Task OnInitializedAsync()
-    // {
-
-    //     var state = await AuthenticationStateTask;
-    //     if (entranceSqid!= "new")
-    //     {
-    //         saveButtonText = "Save";
-    //         entrance = await entranceService.GetAsync(organization.OrganizationSqid, location.LocationSqid, entranceSqid, userInformation);
-
-    //         if (entrance.LocationId != location.LocationId)
-    //         {
-    //             Snackbar.Add("Entrance does not belong to Location", Severity.Error);
-    //             MudDialog.Close(DialogResult.Ok(false));
-    //         }
-    //     }
-    //     else
-    //     {
-    //         saveButtonText = "Add";
-    //         entrance = new Entrance { LocationId=location.LocationId, OrganizationId=location.OrganizationId };
-    //     }
-    // }
-
-    private void Cancel()
-    {
-        MudDialog.Cancel();
-    }
-
     private async Task Save()
     {
-        await form.Validate();
-        if (form.IsValid)
+        try
         {
-            try
-            {
-                entrance = await FacilityApi.SaveEntranceAsync(organization.OrganizationSqid!, location.LocationSqid!, entrance);
-            }
-            catch (HttpRequestException ex)
-            {
-                Snackbar.Add($"Unable to save entrance: {ex.Message}", Severity.Error);
-                return;
-            }
-            entranceSqid = entrance.EntranceSqid;
-            Snackbar.Add("Entrance Saved", Severity.Success);
-            await OnRefresh.InvokeAsync();
-            MudDialog.Close(DialogResult.Ok(true));
+            entrance = await FacilityApi.SaveEntranceAsync(organization.OrganizationSqid!, location.LocationSqid!, entrance);
         }
+        catch (HttpRequestException ex)
+        {
+            Notify($"Unable to save entrance: {ex.Message}", Radzen.NotificationSeverity.Error);
+            return;
+        }
+        entranceSqid = entrance.EntranceSqid;
+        Notify("Entrance Saved", Radzen.NotificationSeverity.Success);
+        await OnRefresh.InvokeAsync();
+        Dialogs.Close(true);
     }
+
+    private void Cancel() => Dialogs.Close(false);
+
+    private void Notify(string message, Radzen.NotificationSeverity severity) => Notifications.Notify(severity, message);
 }

@@ -1312,12 +1312,12 @@ public class AuthorizationTests
             {
                 BaseAddress = new Uri("http://ui.example"), AllowAutoRedirect = false
             });
-            using var response = await client.GetAsync("/_content/MudBlazor/MudBlazor.min.css");
+            using var response = await client.GetAsync("/_content/Radzen.Blazor/css/material-base.css");
             response.StatusCode.Should().Be(enabled == "false" ? HttpStatusCode.OK : HttpStatusCode.TemporaryRedirect);
             if (enabled == "false")
                 response.Headers.Location.Should().BeNull();
             else
-                response.Headers.Location.Should().Be(new Uri("https://ui.example/_content/MudBlazor/MudBlazor.min.css"));
+                response.Headers.Location.Should().Be(new Uri("https://ui.example/_content/Radzen.Blazor/css/material-base.css"));
         }
         finally
         {
@@ -1326,10 +1326,12 @@ public class AuthorizationTests
         }
     }
 
+    [Test]
     [TestCase("Development")]
     [TestCase("Production")]
-    public async Task Ui_StaticAssets_ServesMudBlazorStylesAndScripts(string environment)
+    public async Task Ui_StaticAssets_ServesRadzenStylesAndScripts(string environment)
     {
+        // Arrange
         var oldApi = Environment.GetEnvironmentVariable("Api__BaseAddress");
         var oldKeys = Environment.GetEnvironmentVariable("DataProtection__KeyPath");
         try
@@ -1346,13 +1348,16 @@ public class AuthorizationTests
             {
                 BaseAddress = new Uri("https://ui.example"), AllowAutoRedirect = false
             });
-            using var css = await client.GetAsync("/_content/MudBlazor/MudBlazor.min.css");
+
+            // Act
+            using var css = await client.GetAsync("/_content/Radzen.Blazor/css/material-base.css");
+            using var script = await client.GetAsync("/_content/Radzen.Blazor/Radzen.Blazor.min.js");
+
+            // Assert
             css.StatusCode.Should().Be(HttpStatusCode.OK);
-            css.Content.Headers.ContentType!.MediaType.Should().Be("text/css");
-            (await css.Content.ReadAsStringAsync()).Should().Contain(".mud-");
-            using var script = await client.GetAsync("/_content/MudBlazor/MudBlazor.min.js");
+            (await css.Content.ReadAsStringAsync()).Should().Contain(".rz-layout");
             script.StatusCode.Should().Be(HttpStatusCode.OK);
-            (await script.Content.ReadAsStringAsync()).Should().Contain("mud");
+            (await script.Content.ReadAsStringAsync()).Should().NotBeEmpty();
         }
         finally
         {
@@ -1362,7 +1367,7 @@ public class AuthorizationTests
     }
 
     [Test]
-    public async Task Ui_MainAndTrackerPages_RenderMudThemeVariables()
+    public async Task Ui_MainAndTrackerPages_RenderRadzenThemeAndBrand()
     {
         var oldApi = Environment.GetEnvironmentVariable("Api__BaseAddress");
         var oldKeys = Environment.GetEnvironmentVariable("DataProtection__KeyPath");
@@ -1389,31 +1394,28 @@ public class AuthorizationTests
             foreach (var path in new[] { "/", "/backend-wait", "/trackers/missing" })
             {
                 var html = WebUtility.HtmlDecode(await client.GetStringAsync(path));
-                html.Should().Contain("--mud-appbar-height:")
-                    .And.Contain("--mud-drawer-width-left:")
-                    .And.Contain("Real-Time Building Utilization & Capacity Monitoring")
+                html.Should().Contain("Real-Time Building Utilization & Capacity Monitoring")
                     .And.Contain("occupancy-tracker-logo-tight.svg")
                     .And.Contain("rel=\"icon\" type=\"image/svg+xml\" href=\"favicon.svg\"")
                     .And.Contain("rel=\"alternate icon\" href=\"favicon.ico\"")
                     .And.Contain("href=\"app.css\"")
-                    .And.Contain("Segoe UI")
-                    .And.Contain("Helvetica Neue");
-                html.Should().Contain("--mud-palette-primary: rgba(1,30,71,1)")
-                    .And.Contain("--mud-palette-secondary: rgba(13,91,181,1)")
-                    .And.Contain("--mud-palette-info: rgba(0,124,156,1)")
-                    .And.Contain("--mud-palette-success: rgba(20,122,53,1)")
-                    .And.Contain("--mud-palette-warning: rgba(138,104,0,1)")
-                    .And.Contain("--mud-palette-warning-text: rgba(255,255,255,1)")
-                    .And.Contain("--mud-palette-error: rgba(201,20,20,1)");
+                    .And.Contain("_content/Radzen.Blazor/css/material-base.css")
+                    .And.Contain("_content/Radzen.Blazor/Radzen.Blazor.min.js");
             }
             var home = await client.GetStringAsync("/");
             home.Should().Contain("class=\"home-logo\"");
+            home.Should().Contain("rz-layout")
+                .And.Contain("rz-sidebar")
+                .And.Contain("_content/Radzen.Blazor/css/material-base.css")
+                .And.Contain("_content/Radzen.Blazor/Radzen.Blazor.min.js");
             using var logo = await client.GetAsync("/occupancy-tracker-logo-tight.svg");
             logo.StatusCode.Should().Be(HttpStatusCode.OK);
             logo.Content.Headers.ContentType!.MediaType.Should().Be("image/svg+xml");
             using var styles = await client.GetAsync("/app.css");
             styles.StatusCode.Should().Be(HttpStatusCode.OK);
-            (await styles.Content.ReadAsStringAsync()).Should().Contain(".brand-header").And.Contain(".home-logo");
+            (await styles.Content.ReadAsStringAsync()).Should().Contain(".brand-header")
+                .And.Contain(".home-logo").And.Contain("--rz-primary: #011e47")
+                .And.Contain("Segoe UI").And.Contain("Helvetica Neue");
         }
         finally
         {

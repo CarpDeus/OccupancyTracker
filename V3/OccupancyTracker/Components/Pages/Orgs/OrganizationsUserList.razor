@@ -1,33 +1,19 @@
-﻿@using OccupancyTracker.DTO
-<MudDataGrid T="OrganizationUserSummary" Items="@orgUsers" SortMode="SortMode.Multiple" MultiSelection="false"
-FooterClass="d-none"
-Dense="true" Striped="true" Bordered="true" Hover="true" QuickFilter="@FilterFunc">
-    <ToolBarContent>
-        <MudText Typo="Typo.h4">Organization Users</MudText>
-        <MudSpacer />
-        <MudTextField  Margin="Margin.Dense" T="string" @bind-Value="_searchString" Placeholder="search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
-    </ToolBarContent>
+@using OccupancyTracker.DTO
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem"><h4>Organization Users</h4><RadzenTextBox Placeholder="search" aria-label="Search" @bind-Value="_searchString" Immediate="true" /></div>
+<RadzenDataGrid TItem="OrganizationUserSummary" Data="@FilteredUsers" AllowSorting="true" AllowMultiColumnSorting="true" AllowPaging="true" PageSize="10" Density="Density.Compact">
     <Columns>
-        @* <SelectColumn T="Location" /> *@
-        <TemplateColumn Title="Manage">
-            <CellTemplate>
-                <MudIconButton Icon="@Icons.Material.Filled.Edit" aria-label="Edit membership and roles"
-                    Href="@($"/orgs/{Uri.EscapeDataString(organization.OrganizationSqid!)}/users/{Uri.EscapeDataString(context.Item.UserInformationSqid)}")" />
-            </CellTemplate>
-        </TemplateColumn>
-        <PropertyColumn Property="x => x.FirstName" Title="First Name" Sortable="true" />
-        <PropertyColumn Property="x => x.LastName" Title="Last Name" Sortable="true" />
-        <PropertyColumn Property="x => x.EmailAddress" Title="Email Address" Sortable="true"/>
-        <PropertyColumn Property="x => x.UserInformationSqid" Title="UserId" Sortable="true" />
-        <PropertyColumn Property="x => x.UserStatusId" Title="Status ID" Sortable="true" />
-        <PropertyColumn Property="x => x.StartDate" Title="Start Date" Sortable="true" />
-        <PropertyColumn Property="x => x.EndDate" Title="End Date" Sortable="true" />
-
+        <RadzenDataGridColumn TItem="OrganizationUserSummary" Title="Manage" Sortable="false"><Template Context="item">
+            <a href="@($"/orgs/{Uri.EscapeDataString(organization.OrganizationSqid!)}/users/{Uri.EscapeDataString(item.UserInformationSqid)}")" aria-label="Edit membership and roles"><RadzenIcon Icon="edit" /></a>
+        </Template></RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="OrganizationUserSummary" Property="FirstName" Title="First Name" />
+        <RadzenDataGridColumn TItem="OrganizationUserSummary" Property="LastName" Title="Last Name" />
+        <RadzenDataGridColumn TItem="OrganizationUserSummary" Property="EmailAddress" Title="Email Address" />
+        <RadzenDataGridColumn TItem="OrganizationUserSummary" Property="UserInformationSqid" Title="UserId" />
+        <RadzenDataGridColumn TItem="OrganizationUserSummary" Property="UserStatusId" Title="Status ID" />
+        <RadzenDataGridColumn TItem="OrganizationUserSummary" Property="StartDate" Title="Start Date" />
+        <RadzenDataGridColumn TItem="OrganizationUserSummary" Property="EndDate" Title="End Date" />
     </Columns>
-    <PagerContent >
-        <MudDataGridPager T="OrganizationUserSummary" />
-    </PagerContent>
-</MudDataGrid>
+</RadzenDataGrid>
 
 @code {
     [Parameter]
@@ -36,6 +22,7 @@ Dense="true" Striped="true" Bordered="true" Hover="true" QuickFilter="@FilterFun
     [Parameter] public Organization organization { get; set; }
     [Parameter] public UserInformation userInformation { get; set; }
     private string _searchString = string.Empty;
+    private IEnumerable<OrganizationUserSummary> FilteredUsers => (orgUsers ?? new()).Where(FilterFunc);
 
     
     private bool FilterFunc(OrganizationUserSummary user)
