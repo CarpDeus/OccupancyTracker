@@ -9,21 +9,6 @@
     --rz-text-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
-.btn-primary {
-    text-transform: uppercase;
-    --bs-btn-bg: var(--rz-primary) !important;
-    --bs-btn-hover-bg: var(--rz-primary-dark) !important;
-}
-
-.nav-pills {
-    --bs-nav-pills-link-active-bg: var(--rz-primary) !important;
-}
-
-.nav {
-    --bs-nav-link-color: var(--rz-primary) !important;
-    --bs-nav-link-hover-color: var(--rz-primary-dark) !important;
-}
-
 .brand-header, .tracker-brand {
     display: flex;
     align-items: center;

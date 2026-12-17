@@ -1,6 +1,8 @@
 # V3 configuration
 
 The active V3 UI uses Radzen Blazor for its components, forms, and theme.
+The excluded monolithic admin pages have been removed; organization and facility
+management use the V3 `/orgs` pages and API clients instead.
 
 Organization admins can create nested location groups in the **Location Groups**
 tab and assign or move locations between them. A location without a group belongs
@@ -95,6 +97,9 @@ docker build -f Dockerfile.v3 --target ui -t "occupancy-ui:v3-$RELEASE" .
 All images use .NET 10 and run as the non-root `app` user. The API and UI listen
 on port 8080 and include health checks and the same persistent Data Protection
 key path as V2. The worker and migrator expose no HTTP port and do not need key storage.
+Use .NET runtime 10.0.16 or later to address CVE-2026-128145. Rebuild container
+images with `docker build --pull` and redeploy them so the runtime base image is
+updated; updating the NuGet package alone does not update deployed runtimes.
 The root `Dockerfile` and default Compose configuration remain V2; see
 [the Docker reference](../APPSETTINGS.md#docker) to build both versions.
 

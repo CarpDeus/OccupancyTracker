@@ -2,7 +2,10 @@
 @inject FacilityApiClient FacilityApi
 @inject NotificationService Notifications
 
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem"><h4>Locations</h4><RadzenTextBox Placeholder="search" aria-label="Search" @bind-Value="_searchString" Immediate="true" /></div>
+<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" Gap="0.5rem">
+    <RadzenText TextStyle="TextStyle.H4">Locations</RadzenText>
+    <RadzenTextBox Placeholder="search" aria-label="Search" @bind-Value="_searchString" Immediate="true" />
+</RadzenStack>
 <RadzenDataGrid TItem="Location" Data="@FilteredLocations" AllowSorting="true" AllowMultiColumnSorting="true" AllowPaging="true" PageSize="10" Density="Density.Compact">
     <Columns>
         <RadzenDataGridColumn TItem="Location" Title="Open" Sortable="false"><Template Context="item">
@@ -14,10 +17,10 @@
         <RadzenDataGridColumn TItem="Location" Property="EntranceCount" Title="Number of Entrances" />
         <RadzenDataGridColumn TItem="Location" Property="MaxOccupancy" Title="Max Occupancy" />
         <RadzenDataGridColumn TItem="Location" Title="Current State" Sortable="false"><Template Context="item">
-            <div style="display: flex; align-items: center; gap: 0.5rem">
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0.5rem">
                 <OccupancyTracker.Components.Pages.Components.ChangeStatus HandleStatusChange="@InvokedChangeState" Ids="@(new string[] { orgSqid, item.LocationSqid! })" ShowUndelete="@userInformation.IsSuperAdmin" CurrentStatus="@item.CurrentStatus" />
                 <OccupancyTracker.Components.Pages.Components.LocationOccupancyStatus OrganizationSqid="@orgSqid" LocationSqid="@item.LocationSqid" small="true" />
-            </div>
+            </RadzenStack>
         </Template></RadzenDataGridColumn>
     </Columns>
 </RadzenDataGrid>

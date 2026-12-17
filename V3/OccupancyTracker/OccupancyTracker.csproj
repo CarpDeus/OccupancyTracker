@@ -9,13 +9,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Components\Admin\Pages\**" />
-    <Content Remove="Components\Admin\Pages\**" />
-    <EmbeddedResource Remove="Components\Admin\Pages\**" />
-    <None Remove="Components\Admin\Pages\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Compile Remove="DTO\EntranceDto.cs" />
     <Compile Remove="DTO\InvitationRedemptionDto.cs" />
     <Compile Remove="IService\IProfileService.cs" />
@@ -23,20 +16,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Remove="Components\Admin\Components\LocationEditor.razor" />
-    <Content Remove="Components\Admin\Components\OrganizationEditor.razor" />
-  </ItemGroup>
-
-  
-  <ItemGroup>
     <PackageReference Include="FluentValidation" Version="12.2.0" />
     <PackageReference Include="Radzen.Blazor" Version="13.8.0" />
   </ItemGroup>
 
   
   <ItemGroup>
-    <Folder Include="Components\Admin\Components\" />
-    <Folder Include="Components\Admin\Pages\" />
     <Folder Include="Documentation\" />
   </ItemGroup>
 
