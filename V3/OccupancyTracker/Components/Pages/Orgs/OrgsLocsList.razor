@@ -6,7 +6,10 @@
 <PageTitle>@pageTitle</PageTitle>
 <RadzenButton Text="Add Location" ButtonStyle="ButtonStyle.Success" Click="@LocationsNew" />
 <h6>@pageTitle</h6>
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem"><h4>Locations</h4><RadzenTextBox Placeholder="search" aria-label="Search" @bind-Value="_searchString" Immediate="true" /></div>
+<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" Gap="0.5rem">
+    <RadzenText TextStyle="TextStyle.H4">Locations</RadzenText>
+    <RadzenTextBox Placeholder="search" aria-label="Search" @bind-Value="_searchString" Immediate="true" />
+</RadzenStack>
 <RadzenDataGrid TItem="Location" Data="@FilteredItems" AllowSorting="true" AllowMultiColumnSorting="true" AllowPaging="true" PageSize="10" Density="Density.Compact" RowClick="@RowClicked">
     <Columns>
         <RadzenDataGridColumn TItem="Location" Property="LocationName" Title="Location Name" />

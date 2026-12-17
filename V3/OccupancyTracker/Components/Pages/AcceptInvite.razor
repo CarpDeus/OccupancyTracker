@@ -8,26 +8,16 @@
 
 <PageTitle>Auth</PageTitle>
 
-<h1>You are authenticated</h1>
+<RadzenText TextStyle="TextStyle.H1">You are authenticated</RadzenText>
 
 <AuthorizeView>
     Hello @context.User.Identity?.Name!
-<br />
- <table style="border: 1px solid black;">
-            <tr style="border: 1px solid black; padding: 2px;">
-                <th style="border: 1px solid black; padding: 2px;">Claim Type</th>
-                <th style="border: 1px solid black; padding: 2px;">Value</th>
-            </tr>
-
-            @foreach (var item in userClaims)
-            {
-                <tr style="border: 1px solid black; padding: 2px;">
-                    <td style="border: 1px solid black; padding: 2px;">@item.Key</td>
-                    <td style="border: 1px solid black; padding: 2px;">@item.Value</td>
-                </tr>
-            }
-        </table>
-
+    <RadzenDataGrid TItem="KeyValuePair<string, string>" Data="@userClaims" Density="Density.Compact">
+        <Columns>
+            <RadzenDataGridColumn TItem="KeyValuePair<string, string>" Property="Key" Title="Claim Type" />
+            <RadzenDataGridColumn TItem="KeyValuePair<string, string>" Property="Value" Title="Value" />
+        </Columns>
+    </RadzenDataGrid>
 </AuthorizeView>
 
 @code {

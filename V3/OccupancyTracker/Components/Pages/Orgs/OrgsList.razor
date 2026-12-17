@@ -5,7 +5,10 @@
 @inject NavigationManager NavigatorService
 @attribute [Authorize]
 <PageTitle>Organizations</PageTitle>
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem"><h4>Organizations</h4><RadzenTextBox Placeholder="search" aria-label="Search" @bind-Value="_searchString" Immediate="true" /></div>
+<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" Gap="0.5rem">
+    <RadzenText TextStyle="TextStyle.H4">Organizations</RadzenText>
+    <RadzenTextBox Placeholder="search" aria-label="Search" @bind-Value="_searchString" Immediate="true" />
+</RadzenStack>
 <RadzenDataGrid TItem="Organization" Data="@FilteredOrganizations" AllowSorting="true" AllowMultiColumnSorting="true" AllowPaging="true" PageSize="10" Density="Density.Compact">
     <Columns>
         <RadzenDataGridColumn TItem="Organization" Title="Open" Sortable="false"><Template Context="item">

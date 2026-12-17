@@ -8,7 +8,10 @@
 }
 else
 {
-<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem"><h4>Entrances</h4><RadzenTextBox Placeholder="search" aria-label="Search" @bind-Value="_searchString" Immediate="true" /></div>
+<RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.SpaceBetween" Gap="0.5rem">
+    <RadzenText TextStyle="TextStyle.H4">Entrances</RadzenText>
+    <RadzenTextBox Placeholder="search" aria-label="Search" @bind-Value="_searchString" Immediate="true" />
+</RadzenStack>
 <RadzenDataGrid TItem="Entrance" Data="@FilteredEntrances" AllowSorting="true" AllowMultiColumnSorting="true" AllowPaging="true" PageSize="10" Density="Density.Compact">
     <Columns>
         <RadzenDataGridColumn TItem="Entrance" Title="Current State" Sortable="false"><Template Context="item">
