@@ -32,7 +32,6 @@ namespace OccupancyTracker
                 .AddInteractiveServerComponents();
 
             builder.Services.AddMudServices();
-            builder.Services.AddMudMarkdownServices();
             builder.Services.AddRadzenComponents();
 
             builder.Services.AddScoped<TokenProvider>();

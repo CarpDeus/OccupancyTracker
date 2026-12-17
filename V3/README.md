@@ -1,9 +1,9 @@
 # V3 configuration
 
 The V3 UI is being migrated from MudBlazor to Radzen Blazor. The main layout,
-navigation, and home page use Radzen; other pages still require MudBlazor and
-its assets until they are migrated. Both component libraries are therefore
-registered during the transition.
+navigation, home page, privacy policy, and terms of service use Radzen; other
+pages still require MudBlazor and its assets until they are migrated. Both
+component libraries are therefore registered during the transition.
 
 Organization admins can create nested location groups in the **Location Groups**
 tab and assign or move locations between them. A location without a group belongs
