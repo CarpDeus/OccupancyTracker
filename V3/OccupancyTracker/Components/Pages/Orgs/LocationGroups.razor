@@ -1,57 +1,32 @@
 @inject FacilityApiClient FacilityApi
-@inject MudBlazor.ISnackbar Snackbar
+@inject NotificationService Notifications
 
-<MudText Typo="Typo.h6">Location groups</MudText>
-<MudText Typo="Typo.body2">Locations without a group belong directly to the organization. Groups do not change access permissions.</MudText>
-
+<h6>Location groups</h6>
+<p>Locations without a group belong directly to the organization. Groups do not change access permissions.</p>
 @if (loaded)
 {
-<MudTextField T="string" @bind-Value="name" Label="Group name" MaxLength="256" />
-<MudSelect T="Guid?" @bind-Value="parentId" Label="Parent group">
-    <MudSelectItem T="Guid?" Value="@((Guid?)null)">Organization level</MudSelectItem>
-    @foreach (var group in OrderedGroups())
-    {
-        <MudSelectItem T="Guid?" Value="@((Guid?)group.LocationGroupId)">@GroupPath(group)</MudSelectItem>
-    }
-</MudSelect>
-<MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateGroup" Disabled="@busy">Create group</MudButton>
-
-@if (groups.Count > 0)
-{
-    <MudText Typo="Typo.h6" Class="mt-4">Groups</MudText>
-    @foreach (var group in OrderedGroups())
-    {
-        <MudText>@GroupPath(group)</MudText>
-    }
-}
-
-<MudText Typo="Typo.h6" Class="mt-4">Assign a location</MudText>
-<MudSelect T="string" Value="@locationSqid" ValueChanged="LocationSelected" Label="Location">
-    @{
-        var choices = locations.Where(x => !string.IsNullOrEmpty(x.LocationSqid));
-        var choicesByName = choices.ToLookup(x => x.LocationName);
-    }
-    @foreach (var location in choices)
-    {
-        var label = choicesByName[location.LocationName].Count() > 1
-            ? $"{location.LocationName} — {location.LocationAddress.AddressLine1} ({location.LocationSqid})"
-            : location.LocationName;
-        <MudSelectItem T="string" Value="@location.LocationSqid">@label</MudSelectItem>
-    }
-</MudSelect>
-<MudSelect T="Guid?" @bind-Value="groupId" Label="Group">
-    <MudSelectItem T="Guid?" Value="@((Guid?)null)">Organization level</MudSelectItem>
-    @foreach (var group in OrderedGroups())
-    {
-        <MudSelectItem T="Guid?" Value="@((Guid?)group.LocationGroupId)">@GroupPath(group)</MudSelectItem>
-    }
-</MudSelect>
-<MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Assign" Disabled="@(busy || string.IsNullOrEmpty(locationSqid))">Assign</MudButton>
-
-@foreach (var location in locations.OrderBy(x => x.LocationName))
-{
-    <MudText>@location.LocationName: @LocationPath(location)</MudText>
-}
+    <RadzenStack Gap="0.5rem">
+        <RadzenLabel Text="Group name" Component="group-name" />
+        <RadzenTextBox Name="group-name" @bind-Value="name" MaxLength="256" Style="width: 100%" />
+        <RadzenLabel Text="Parent group" Component="parent-group" />
+        <RadzenDropDown TValue="string" Name="parent-group" Data="@GroupChoices" TextProperty="Text" ValueProperty="Value"
+                        @bind-Value="ParentGroupSelection" Style="width: 100%" />
+        <div><RadzenButton Text="Create group" ButtonStyle="ButtonStyle.Primary" Click="@CreateGroup" Disabled="@busy" /></div>
+        @if (groups.Count > 0)
+        {
+            <h6 style="margin-top: 1rem">Groups</h6>
+            @foreach (var group in OrderedGroups()) { <p>@GroupPath(group)</p> }
+        }
+        <h6 style="margin-top: 1rem">Assign a location</h6>
+        <RadzenLabel Text="Location" Component="group-location" />
+        <RadzenDropDown TValue="string" Name="group-location" Data="@LocationChoices" TextProperty="Text" ValueProperty="Value"
+                        @bind-Value="SelectedLocationSqid" Placeholder="Select a location" AllowClear="true" Style="width: 100%" />
+        <RadzenLabel Text="Group" Component="assigned-group" />
+        <RadzenDropDown TValue="string" Name="assigned-group" Data="@GroupChoices" TextProperty="Text" ValueProperty="Value"
+                        @bind-Value="AssignedGroupSelection" Style="width: 100%" />
+        <div><RadzenButton Text="Assign" ButtonStyle="ButtonStyle.Primary" Click="@Assign" Disabled="@(busy || string.IsNullOrEmpty(locationSqid))" /></div>
+        @foreach (var location in locations.OrderBy(x => x.LocationName)) { <p>@location.LocationName: @LocationPath(location)</p> }
+    </RadzenStack>
 }
 
 @code {
@@ -67,6 +42,49 @@
     private bool busy;
     private bool loaded;
 
+    private sealed record DropdownChoice(string Value, string Text);
+
+    private IEnumerable<DropdownChoice> GroupChoices =>
+        new[] { new DropdownChoice(string.Empty, "Organization level") }
+            .Concat(OrderedGroups().Select(group =>
+                new DropdownChoice(group.LocationGroupId.ToString(), GroupPath(group))));
+
+    private IEnumerable<DropdownChoice> LocationChoices
+    {
+        get
+        {
+            var choices = locations.Where(location => !string.IsNullOrEmpty(location.LocationSqid)).ToList();
+            var choicesByName = choices.ToLookup(location => location.LocationName);
+            return choices.Select(location => new DropdownChoice(
+                location.LocationSqid!,
+                choicesByName[location.LocationName].Count() > 1
+                    ? $"{location.LocationName} — {location.LocationAddress.AddressLine1} ({location.LocationSqid})"
+                    : location.LocationName));
+        }
+    }
+
+    private string ParentGroupSelection
+    {
+        get => parentId?.ToString() ?? string.Empty;
+        set => parentId = Guid.TryParse(value, out var id) ? id : null;
+    }
+
+    private string AssignedGroupSelection
+    {
+        get => groupId?.ToString() ?? string.Empty;
+        set => groupId = Guid.TryParse(value, out var id) ? id : null;
+    }
+
+    private string SelectedLocationSqid
+    {
+        get => locationSqid ?? string.Empty;
+        set
+        {
+            locationSqid = value;
+            groupId = locations.FirstOrDefault(location => location.LocationSqid == value)?.LocationGroupId;
+        }
+    }
+
     protected override async Task OnInitializedAsync()
     {
         locations = Locations.ToList();
@@ -77,7 +95,7 @@
         }
         catch (HttpRequestException ex)
         {
-            Snackbar.Add($"Unable to load location groups: {ex.Message}", Severity.Error);
+            Notifications.Notify(NotificationSeverity.Error, "Error", $"Unable to load location groups: {ex.Message}");
         }
     }
 
@@ -106,17 +124,11 @@
         return group == null ? "Organization level" : GroupPath(group);
     }
 
-    private void LocationSelected(string value)
-    {
-        locationSqid = value;
-        groupId = locations.FirstOrDefault(x => x.LocationSqid == value)?.LocationGroupId;
-    }
-
     private async Task CreateGroup()
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            Snackbar.Add("Group name is required.", Severity.Error);
+            Notifications.Notify(NotificationSeverity.Error, "Error", "Group name is required.");
             return;
         }
         busy = true;
@@ -124,11 +136,11 @@
         {
             groups.Add(await FacilityApi.CreateLocationGroupAsync(OrgSqid, name, parentId));
             name = string.Empty;
-            Snackbar.Add("Group created.", Severity.Success);
+            Notifications.Notify(NotificationSeverity.Success, "Success", "Group created.");
         }
         catch (HttpRequestException ex)
         {
-            Snackbar.Add($"Unable to create group: {ex.Message}", Severity.Error);
+            Notifications.Notify(NotificationSeverity.Error, "Error", $"Unable to create group: {ex.Message}");
         }
         finally { busy = false; }
     }
@@ -142,11 +154,11 @@
             var updated = await FacilityApi.AssignLocationGroupAsync(OrgSqid, locationSqid, groupId);
             var index = locations.FindIndex(x => x.LocationSqid == updated.LocationSqid);
             if (index >= 0) locations[index] = updated;
-            Snackbar.Add("Location group updated.", Severity.Success);
+            Notifications.Notify(NotificationSeverity.Success, "Success", "Location group updated.");
         }
         catch (HttpRequestException ex)
         {
-            Snackbar.Add($"Unable to assign location: {ex.Message}", Severity.Error);
+            Notifications.Notify(NotificationSeverity.Error, "Error", $"Unable to assign location: {ex.Message}");
         }
         finally { busy = false; }
     }

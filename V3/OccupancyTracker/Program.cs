@@ -2,14 +2,11 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
-using MudBlazor.Services;
-
 using OccupancyTracker.Components;
 using OccupancyTracker.Models;
 using OccupancyTracker.Service;
 using Microsoft.AspNetCore.ResponseCompression;
 using System.Text.Json.Serialization;
-using MudBlazor;
 using System.Text.Json;
 using System.Security.Claims;
 using System.Security.Cryptography;
@@ -31,7 +28,6 @@ namespace OccupancyTracker
             builder.Services.AddRazorComponents()
                 .AddInteractiveServerComponents();
 
-            builder.Services.AddMudServices();
             builder.Services.AddRadzenComponents();
 
             builder.Services.AddScoped<TokenProvider>();

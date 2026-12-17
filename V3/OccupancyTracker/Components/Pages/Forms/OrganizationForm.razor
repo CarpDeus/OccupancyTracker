@@ -1,33 +1,59 @@
-﻿@inject OrganizationApiClient OrganizationApi
-@inject MudBlazor.ISnackbar Snackbar
+@inject OrganizationApiClient OrganizationApi
+@inject Radzen.NotificationService Notifications
 @inject NavigationManager NavigatorService
 
-
-<MudForm @ref="form" Model="organization" @bind-ReadOnly="@readOnly" Validation="@(validationRules.ValidateValue)" ValidationDelay="0">
-    <MudTextField ShrinkLabel  Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationName" For="@(() => organization.OrganizationName)" Label="Organization Name" Required="true" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField  ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationDescription" For="@(() => organization.OrganizationDescription)" Label="Organization Description" Variant="Variant.Filled" @bind-ReadOnly="@readOnly" Lines="numberDescriptionLines"></MudTextField>
-    <hr />
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationAddress.AddressLine1" For="@(() => organization.OrganizationAddress.AddressLine1)" Label="Address Line 1" Required="true" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField  ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationAddress.AddressLine2" For="@(() => organization.OrganizationAddress.AddressLine2)" Label="Address Line 2" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationAddress.City" For="@(() => organization.OrganizationAddress.City)" Required="true" Label="City" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationAddress.State" For="@(() => organization.OrganizationAddress.State)" Required="true" Label="State" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationAddress.PostalCode" For="@(() => organization.OrganizationAddress.PostalCode)" Required="true" Label="Zip Code" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.OrganizationAddress.Country" For="@(() => organization.OrganizationAddress.Country)" Required="true" Label="Country" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <hr />
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.PhoneNumber.CountryCode" For="@(() => organization.PhoneNumber.CountryCode)" Required="true" Label="Country Code" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="organization.PhoneNumber.Number" For="@(() => organization.PhoneNumber.Number)" Required="true" Label="Phone Number" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    @if (userCanEdit && readOnly)
-    {
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@CanEdit">Edit</MudButton>
-    }
-    @if (!readOnly)
-    {
-        <MudButton  Variant="Variant.Filled" Color="Color.Success" OnClick="@Save">Save</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Warning" OnClick="@Cancel">Cancel</MudButton>
-    }
-</MudForm>
-<MudDivider />
-@* <OccupancyTracker.Components.Pages.Components.ChangeStatus HandleStatusChange="@((args) =>   InvokedChangeState(((string[], int,int))args))" Ids="ids" ShowUndelete="userInformation.IsSuperAdmin" CurrentStatus="organization.CurrentStatus" /> *@
+<RadzenTemplateForm TItem="Organization" Data="@organization" Submit="@Save" InvalidSubmit="@InvalidSubmit">
+    <RadzenStack Gap="0.5rem">
+        <RadzenLabel Text="Organization Name" Component="field0" />
+        <RadzenTextBox Name="field0" @bind-Value="organization.OrganizationName" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field0" Text="Organization Name is required" />
+        <RadzenLabel Text="Organization Description" Component="field1" />
+        <RadzenTextArea Name="field1" @bind-Value="organization.OrganizationDescription" ReadOnly="@readOnly" Rows="@numberDescriptionLines" Style="width: 100%" />
+        <RadzenLabel Text="Address Line 1" Component="field2" />
+        <RadzenTextBox Name="field2" @bind-Value="organization.OrganizationAddress.AddressLine1" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field2" Text="Address Line 1 is required" />
+        <RadzenLabel Text="Address Line 2" Component="field3" />
+        <RadzenTextBox Name="field3" @bind-Value="organization.OrganizationAddress.AddressLine2" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenLabel Text="City" Component="field4" />
+        <RadzenTextBox Name="field4" @bind-Value="organization.OrganizationAddress.City" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field4" Text="City is required" />
+        <RadzenLabel Text="State" Component="field5" />
+        <RadzenTextBox Name="field5" @bind-Value="organization.OrganizationAddress.State" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field5" Text="State is required" />
+        <RadzenLabel Text="Zip Code" Component="field6" />
+        <RadzenTextBox Name="field6" @bind-Value="organization.OrganizationAddress.PostalCode" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field6" Text="Zip Code is required" />
+        <RadzenLabel Text="Country" Component="field7" />
+        <RadzenTextBox Name="field7" @bind-Value="organization.OrganizationAddress.Country" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field7" Text="Country is required" />
+        <RadzenLabel Text="Country Code" Component="field8" />
+        <RadzenTextBox Name="field8" @bind-Value="organization.PhoneNumber.CountryCode" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field8" Text="Country Code is required" />
+        <RadzenLabel Text="Phone Number" Component="field9" />
+        <RadzenTextBox Name="field9" @bind-Value="organization.PhoneNumber.Number" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field9" Text="Phone Number is required" />
+        @if (validationErrors.Count > 0)
+        {
+            <ul role="alert">
+                @foreach (var error in validationErrors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        }
+        <div>
+            @if (userCanEdit && readOnly)
+            {
+                <RadzenButton Text="Edit" Click="@CanEdit" ButtonType="Radzen.ButtonType.Button" />
+            }
+            @if (!readOnly)
+            {
+                <RadzenButton Text="Save" ButtonStyle="Radzen.ButtonStyle.Success" ButtonType="Radzen.ButtonType.Submit" />
+                <RadzenButton Text="Cancel" ButtonStyle="Radzen.ButtonStyle.Warning" ButtonType="Radzen.ButtonType.Button" Click="@Cancel" />
+            }
+        </div>
+    </RadzenStack>
+</RadzenTemplateForm>
 
 @code {
 
@@ -42,10 +68,11 @@
 
     private string[] ids;
 
-    private MudForm form;
+    private List<string> validationErrors = new();
 
     private void CanEdit()
     {
+        validationErrors.Clear();
         readOnly = false;
         numberDescriptionLines = 5;
         this.StateHasChanged();
@@ -64,6 +91,7 @@
     }
     private async Task Cancel()
     {
+        validationErrors.Clear();
         try
         {
             if (organization.OrganizationId == 0)
@@ -73,7 +101,7 @@
         }
         catch (HttpRequestException ex)
         {
-            Snackbar.Add($"Unable to reload organization: {ex.Message}", Severity.Error);
+            Notify($"Unable to reload organization: {ex.Message}", Radzen.NotificationSeverity.Error);
             return;
         }
         await OnOrganizationChanged.InvokeAsync(organization);
@@ -85,9 +113,12 @@
 
     private async Task Save()
     {
+        if (readOnly)
+            return;
 
-        await form.ValidateAsync();
-        if (form.IsValid)
+        var validation = await validationRules.ValidateAsync(organization);
+        validationErrors = validation.Errors.Select(error => error.ErrorMessage).Distinct().ToList();
+        if (validation.IsValid)
         {
 
             bool isNew = organization.OrganizationId == 0;
@@ -98,12 +129,12 @@
             }
             catch (HttpRequestException ex)
             {
-                Snackbar.Add($"Unable to save organization: {ex.Message}", Severity.Error);
+                Notify($"Unable to save organization: {ex.Message}", Radzen.NotificationSeverity.Error);
                 return;
             }
 
             string snackMessage = isNew ? "Organization Created" : "Organization Updated";
-            Snackbar.Add(snackMessage, Severity.Success);
+            Notify(snackMessage, Radzen.NotificationSeverity.Success);
 
             readOnly = true;
             if (isNew)
@@ -119,9 +150,16 @@
         }
         else
         {
-            Snackbar.Add("Please correct the highlighted organization fields before saving.", Severity.Error);
+            Notify("Please correct the highlighted organization fields before saving.", Radzen.NotificationSeverity.Error);
         }
         StateHasChanged();
 
     }
+
+    private void InvalidSubmit(FormInvalidSubmitEventArgs args)
+    {
+        Notify("Please correct the highlighted organization fields before saving.", Radzen.NotificationSeverity.Error);
+    }
+
+    private void Notify(string message, Radzen.NotificationSeverity severity) => Notifications.Notify(severity, message);
 }

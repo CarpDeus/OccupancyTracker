@@ -1,22 +1,11 @@
-﻿@using OccupancyTracker.DTO
-<MudDataGrid T="OrganizationInvitationSummary" Items="@orgUsers" SortMode="SortMode.Multiple" MultiSelection="false"
-             FooterClass="d-none"
-             Dense="true" Striped="true" Bordered="true" Hover="true" QuickFilter="@FilterFunc">
-    <ToolBarContent>
-        <MudText Typo="Typo.h4">Invited Users</MudText>
-        <MudSpacer />
-        <MudTextField  Margin="Margin.Dense" T="string" @bind-Value="_searchString" Placeholder="search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
-    </ToolBarContent>
+@using OccupancyTracker.DTO
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem"><h4>Invited Users</h4><RadzenTextBox Placeholder="search" aria-label="Search" @bind-Value="_searchString" Immediate="true" /></div>
+<RadzenDataGrid TItem="OrganizationInvitationSummary" Data="@FilteredUsers" AllowSorting="true" AllowMultiColumnSorting="true" AllowPaging="true" PageSize="10" Density="Density.Compact">
     <Columns>
-        @* <SelectColumn T="Location" /> *@
-        <PropertyColumn Property="x => x.EmailAddress" Title="Email Address" Sortable="true" />
-        <PropertyColumn Property="x => x.InvitationCode" Title="Invitation Code" Sortable="true" />
-        
+        <RadzenDataGridColumn TItem="OrganizationInvitationSummary" Property="EmailAddress" Title="Email Address" />
+        <RadzenDataGridColumn TItem="OrganizationInvitationSummary" Property="InvitationCode" Title="Invitation Code" />
     </Columns>
-    <PagerContent >
-        <MudDataGridPager T="OrganizationInvitationSummary" />
-    </PagerContent>
-</MudDataGrid>
+</RadzenDataGrid>
 
 @code {
     [Parameter]
@@ -25,6 +14,7 @@
     [Parameter] public string orgSqid { get; set; }
     [Parameter] public UserInformation userInformation { get; set; }
     private string _searchString = string.Empty;
+    private IEnumerable<OrganizationInvitationSummary> FilteredUsers => (orgUsers ?? new()).Where(FilterFunc);
 
     
 

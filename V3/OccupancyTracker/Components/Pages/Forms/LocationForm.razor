@@ -1,46 +1,65 @@
-﻿@inject FacilityApiClient FacilityApi
-@inject MudBlazor.ISnackbar Snackbar
+@inject FacilityApiClient FacilityApi
+@inject Radzen.NotificationService Notifications
 @inject NavigationManager NavigatorService
 
-
-<MudForm @ref="form" Model="location" @bind-ReadOnly="@readOnly" Validation="@(validationRules.ValidateValue)" ValidationDelay="0">
-    <MudTextField  ShrinkLabel  Margin="Margin.Dense" T="string" @bind-Value="location.LocationName" Label="Location Name" Variant="Variant.Filled" @bind-ReadOnly="@readOnly" Required="true" RequiredError="Location Name is required"></MudTextField>
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="location.LocationDescription" Label="Location Description" Variant="Variant.Filled" @bind-ReadOnly="@readOnly" Lines="numberDescriptionLines"></MudTextField>
-    <hr />
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="location.LocationAddress.AddressLine1" Label="Address Line 1" Variant="Variant.Filled" @bind-ReadOnly="@readOnly" Required="true" RequiredError="Address Line 1 is required"></MudTextField>
-    <MudTextField  ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="location.LocationAddress.AddressLine2" Label="Address Line 2" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="location.LocationAddress.City" Label="City" Variant="Variant.Filled" @bind-ReadOnly="@readOnly" Required="true" RequiredError="City is required"></MudTextField>
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="location.LocationAddress.State" Label="State" Variant="Variant.Filled" @bind-ReadOnly="@readOnly" Required="true" RequiredError="State is required"></MudTextField>
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="location.LocationAddress.PostalCode" Label="Zip Code" Variant="Variant.Filled" @bind-ReadOnly="@readOnly" Required="true" RequiredError="Zip Code is required"></MudTextField>
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="location.LocationAddress.Country" Label="Country" Variant="Variant.Filled" @bind-ReadOnly="@readOnly" Required="true" RequiredError="Country is required"></MudTextField>
-    <hr />
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="location.PhoneNumber.CountryCode" Label="Country Code" Variant="Variant.Filled" @bind-ReadOnly="@readOnly" Required="true" RequiredError="Country Code is required"></MudTextField>
-    <MudTextField ShrinkLabel Margin="Margin.Dense" T="string" @bind-Value="location.PhoneNumber.Number" Label="Phone Number" Variant="Variant.Filled" @bind-ReadOnly="@readOnly" Required="true" RequiredError="Phone Number is required"></MudTextField>
-
-    <MudDivider />
-    <MudText Typo="Typo.h6">Occupancy</MudText>
-    <MudGrid>
-        <MudItem  class="xs-6">
-            <MudPaper  class="pa-4"><MudTextField  ShrinkLabel Margin="Margin.Dense" T="int" @bind-Value="location.MaxOccupancy" Label="Maximum" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField></MudPaper> 
-        </MudItem>
-        <MudItem  class="xs-6">
-            <MudPaper  class="pa-4"><MudTextField  ShrinkLabel Margin="Margin.Dense" T="int" @bind-Value="location.OccupancyThresholdWarning" Label="Threshold Warning" Variant="Variant.Filled" @bind-ReadOnly="@readOnly"></MudTextField>
-            </MudPaper>
-        </MudItem>
-    </MudGrid>
-    <MudDivider />
-
-    @if (userCanEdit && readOnly)
-    {
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@CanEdit">Edit</MudButton>
-    }
-    @if (!readOnly)
-    {
-        <MudButton  Variant="Variant.Filled" Color="Color.Success" OnClick="@Save">Save</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Warning" OnClick="@Cancel">Cancel</MudButton>
-    }
-</MudForm>
-
+<RadzenTemplateForm TItem="Location" Data="@location" Submit="@Save">
+    <RadzenStack Gap="0.5rem">
+        <RadzenLabel Text="Location Name" Component="field0" />
+        <RadzenTextBox Name="field0" @bind-Value="location.LocationName" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field0" Text="Location Name is required" />
+        <RadzenLabel Text="Location Description" Component="field1" />
+        <RadzenTextArea Name="field1" @bind-Value="location.LocationDescription" ReadOnly="@readOnly" Rows="@numberDescriptionLines" Style="width: 100%" />
+        <RadzenLabel Text="Address Line 1" Component="field2" />
+        <RadzenTextBox Name="field2" @bind-Value="location.LocationAddress.AddressLine1" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field2" Text="Address Line 1 is required" />
+        <RadzenLabel Text="Address Line 2" Component="field3" />
+        <RadzenTextBox Name="field3" @bind-Value="location.LocationAddress.AddressLine2" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenLabel Text="City" Component="field4" />
+        <RadzenTextBox Name="field4" @bind-Value="location.LocationAddress.City" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field4" Text="City is required" />
+        <RadzenLabel Text="State" Component="field5" />
+        <RadzenTextBox Name="field5" @bind-Value="location.LocationAddress.State" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field5" Text="State is required" />
+        <RadzenLabel Text="Zip Code" Component="field6" />
+        <RadzenTextBox Name="field6" @bind-Value="location.LocationAddress.PostalCode" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field6" Text="Zip Code is required" />
+        <RadzenLabel Text="Country" Component="field7" />
+        <RadzenTextBox Name="field7" @bind-Value="location.LocationAddress.Country" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field7" Text="Country is required" />
+        <RadzenLabel Text="Country Code" Component="field8" />
+        <RadzenTextBox Name="field8" @bind-Value="location.PhoneNumber.CountryCode" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field8" Text="Country Code is required" />
+        <RadzenLabel Text="Phone Number" Component="field9" />
+        <RadzenTextBox Name="field9" @bind-Value="location.PhoneNumber.Number" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenRequiredValidator Component="field9" Text="Phone Number is required" />
+        <hr />
+        <h3>Occupancy</h3>
+        <RadzenLabel Text="Maximum" Component="MaxOccupancy" />
+        <RadzenNumeric TValue="int" Name="MaxOccupancy" @bind-Value="location.MaxOccupancy" ReadOnly="@readOnly" Style="width: 100%" />
+        <RadzenLabel Text="Threshold Warning" Component="OccupancyThresholdWarning" />
+        <RadzenNumeric TValue="int" Name="OccupancyThresholdWarning" @bind-Value="location.OccupancyThresholdWarning" ReadOnly="@readOnly" Style="width: 100%" />
+        @if (validationErrors.Count > 0)
+        {
+            <ul role="alert">
+                @foreach (var error in validationErrors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        }
+        <div>
+            @if (userCanEdit && readOnly)
+            {
+                <RadzenButton Text="Edit" Click="@CanEdit" ButtonType="Radzen.ButtonType.Button" />
+            }
+            @if (!readOnly)
+            {
+                <RadzenButton Text="Save" ButtonStyle="Radzen.ButtonStyle.Success" ButtonType="Radzen.ButtonType.Submit" />
+                <RadzenButton Text="Cancel" ButtonStyle="Radzen.ButtonStyle.Warning" ButtonType="Radzen.ButtonType.Button" Click="@Cancel" />
+            }
+        </div>
+    </RadzenStack>
+</RadzenTemplateForm>
 
 @code {
     [Parameter] public Organization organization { get; set; }
@@ -53,10 +72,11 @@
     private int numberDescriptionLines = 1;
     private LocationValidator validationRules = new();
 
-    private MudForm form;
+    private List<string> validationErrors = new();
 
     private void CanEdit()
     {
+        validationErrors.Clear();
         readOnly = false;
         numberDescriptionLines = 5;
         this.StateHasChanged();
@@ -68,11 +88,12 @@
         {
             userCanEdit = true;
         }
-        numberDescriptionLines = organization.OrganizationDescription.Length > 100 ? 5 : 1;
+        numberDescriptionLines = location.LocationDescription.Length > 100 ? 5 : 1;
 
     }
     private async Task Cancel()
     {
+        validationErrors.Clear();
         try
         {
             if (location.LocationId == 0)
@@ -84,7 +105,7 @@
         }
         catch (HttpRequestException ex)
         {
-            Snackbar.Add($"Unable to reload location: {ex.Message}", Severity.Error);
+            Notify($"Unable to reload location: {ex.Message}", Radzen.NotificationSeverity.Error);
         }
         this.StateHasChanged();
     }
@@ -93,8 +114,12 @@
 
     private async Task Save()
     {
-        await form.Validate();
-        if (form.IsValid)
+        if (readOnly)
+            return;
+
+        var validation = await validationRules.ValidateAsync(location);
+        validationErrors = validation.Errors.Select(error => error.ErrorMessage).Distinct().ToList();
+        if (validation.IsValid)
         {
             bool isNew = location.LocationId == 0;
 
@@ -104,12 +129,12 @@
             }
             catch (HttpRequestException ex)
             {
-                Snackbar.Add($"Unable to save location: {ex.Message}", Severity.Error);
+                Notify($"Unable to save location: {ex.Message}", Radzen.NotificationSeverity.Error);
                 return;
             }
 
             string snackMessage = isNew ? "Location Created" : "Location Updated";
-            Snackbar.Add(snackMessage, Severity.Success);
+            Notify(snackMessage, Radzen.NotificationSeverity.Success);
             readOnly = true;
             if (isNew)
             {
@@ -118,11 +143,12 @@
             else
             {
                 await OnLocationChanged.InvokeAsync(location);
-                numberDescriptionLines = organization.OrganizationDescription.Length > 100 ? 5 : 1;
+                numberDescriptionLines = location.LocationDescription.Length > 100 ? 5 : 1;
                 this.StateHasChanged();
             }
         }
         StateHasChanged();
 
     }
+    private void Notify(string message, Radzen.NotificationSeverity severity) => Notifications.Notify(severity, message);
 }

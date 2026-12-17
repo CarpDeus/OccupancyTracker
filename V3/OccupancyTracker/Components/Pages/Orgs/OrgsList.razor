@@ -1,62 +1,25 @@
-﻿@page "/orgs"
-
+@page "/orgs"
 @inject OrganizationApiClient OrganizationApi
 @inject ProfileApiClient ProfileApi
-@inject MudBlazor.ISnackbar Snackbar
-@inject IDialogService DialogService
+@inject NotificationService Notifications
 @inject NavigationManager NavigatorService
-
 @attribute [Authorize]
 <PageTitle>Organizations</PageTitle>
-<MudGrid>
-    <MudItem xs="12">
-        <MudDataGrid T="Organization" Items="@organizations" SortMode="SortMode.Multiple" MultiSelection="false"
-                     FooterClass="d-none"
-                     Dense="true" Striped="true" Bordered="true" Hover="true" QuickFilter="@FilterFunc">
-            <ToolBarContent>
-                <MudText Typo="Typo.h4">Organizations</MudText>
-                <MudSpacer />
-                <MudTextField Margin="Margin.Dense" T="string" @bind-Value="_searchString" Placeholder="search" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0"></MudTextField>
-
-            </ToolBarContent>
-            <Columns>
-
-                <TemplateColumn CellClass="d-flex" Title="Open">
-                    <CellTemplate>
-                        <MudStack Row="true" Spacing="1">
-                            @{
-                                string url = $"/orgs/{context.Item.OrganizationSqid}";
-                                <MudIconButton Icon="@Icons.Material.Filled.FolderOpen" aria-label="Open" Href="@url" Size="Size.Small" />
-                            }
-                            
-                        </MudStack>
-                    </CellTemplate>
-                </TemplateColumn>
-                <PropertyColumn Property="x => x.OrganizationName" Title="Organization Name" Sortable="true" />
-                <PropertyColumn Property="x => x.OrganizationDescription" Title="Description" Sortable="true" />
-                <PropertyColumn Property="x => x.CurrentStatusDescription" Title="Current Status" Sortable="true" />
-                <PropertyColumn Property="x => (x.LocationCount ==null ? 0: x.LocationCount)" Title="Number of Locations" Sortable="true" />
-                <TemplateColumn CellClass="d-flex" Title="Current State">
-                    <CellTemplate>
-                        <MudStack Row="true" Spacing="1">
-                            @{
-                                string[] ids = new string[] { context.Item.OrganizationSqid };
-                                 <OccupancyTracker.Components.Pages.Components.ChangeStatus 
-                                 HandleStatusChange="@((args) => InvokedChangeState(((string[], int,int))args))" Ids="ids" 
-                                 ShowUndelete="userInformation.IsSuperAdmin" 
-                                 CurrentStatus="context.Item.CurrentStatus" />
-                            }
-                            
-                        </MudStack>
-                    </CellTemplate>
-                </TemplateColumn>
-            </Columns>
-            <PagerContent>
-                <MudDataGridPager T="Organization" />
-            </PagerContent>
-        </MudDataGrid>
-    </MudItem>
-</MudGrid>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem"><h4>Organizations</h4><RadzenTextBox Placeholder="search" aria-label="Search" @bind-Value="_searchString" Immediate="true" /></div>
+<RadzenDataGrid TItem="Organization" Data="@FilteredOrganizations" AllowSorting="true" AllowMultiColumnSorting="true" AllowPaging="true" PageSize="10" Density="Density.Compact">
+    <Columns>
+        <RadzenDataGridColumn TItem="Organization" Title="Open" Sortable="false"><Template Context="item">
+            <RadzenButton Icon="folder_open" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" aria-label="Open" Click="@(() => NavigatorService.NavigateTo($"/orgs/{item.OrganizationSqid}"))" />
+        </Template></RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="Organization" Property="OrganizationName" Title="Organization Name" />
+        <RadzenDataGridColumn TItem="Organization" Property="OrganizationDescription" Title="Description" />
+        <RadzenDataGridColumn TItem="Organization" Property="CurrentStatusDescription" Title="Current Status" />
+        <RadzenDataGridColumn TItem="Organization" Property="LocationCount" Title="Number of Locations" />
+        <RadzenDataGridColumn TItem="Organization" Title="Current State" Sortable="false"><Template Context="item">
+            <OccupancyTracker.Components.Pages.Components.ChangeStatus HandleStatusChange="@InvokedChangeState" Ids="@(new string[] { item.OrganizationSqid! })" ShowUndelete="@(userInformation?.IsSuperAdmin ?? false)" CurrentStatus="@item.CurrentStatus" />
+        </Template></RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>
 
 @code {
     [CascadingParameter]
@@ -68,7 +31,8 @@
     private string _searchString = "";
     internal string userInformationSqid = "";
     private Organization organization = new Organization();
-    private List<Organization> organizations;
+    private List<Organization> organizations = new();
+    private IEnumerable<Organization> FilteredOrganizations => organizations.Where(FilterFunc);
 
 
     
@@ -90,7 +54,7 @@
         }
         catch (HttpRequestException ex)
         {
-            Snackbar.Add($"Unable to change organization status: {ex.Message}", Severity.Error);
+            Notifications.Notify(NotificationSeverity.Error, "Error", $"Unable to change organization status: {ex.Message}");
         }
     }
 
