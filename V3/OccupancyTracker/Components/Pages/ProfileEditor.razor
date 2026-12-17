@@ -17,6 +17,7 @@
         <RadzenLabel Text="Last Name" Component="field1" />
         <RadzenTextBox Name="field1" @bind-Value="editedUser.LastName" ReadOnly="@readOnly" Style="width: 100%" />
         <RadzenRequiredValidator Component="field1" Text="Last Name is required" />
+        <RadzenLengthValidator Component="field1" Min="2" Max="256" Text="Last Name must be between 2 and 256 characters." />
         <RadzenLabel Text="Address Line 1" Component="field2" />
         <RadzenTextBox Name="field2" @bind-Value="editedUser.ContactAddress.AddressLine1" ReadOnly="@readOnly" Style="width: 100%" />
         <RadzenRequiredValidator Component="field2" Text="Address Line 1 is required" />
